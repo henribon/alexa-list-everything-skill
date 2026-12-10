@@ -207,7 +207,18 @@ if (globalThis.Deno?.serve) {
     const code = new URL(req.url).pathname.split('/').filter(Boolean).pop() ?? '';
     const event = await req.json().catch(() => null);
     const reason = rejectReason(event, code);
-    if (reason) return json({ error: reason }, 400);
-    return json(await handleAlexa(event, supabaseRpc(SUPABASE_URL, SUPABASE_KEY, code)));
+    if (reason) {
+      console.error(`pedido recusado: ${reason}`, { timestamp: event?.request?.timestamp, agora: new Date().toISOString(), tamanhoDoCodigo: code.length });
+      return json({ error: reason }, 400);
+    }
+    if (!SUPABASE_URL || !SUPABASE_KEY) console.error('faltam SUPABASE_URL ou SUPABASE_ANON_KEY no ambiente da função');
+    try {
+      const answer = await handleAlexa(event, supabaseRpc(SUPABASE_URL, SUPABASE_KEY, code));
+      console.log(`ok: ${event.request.type}`);
+      return json(answer);
+    } catch (error) {
+      console.error('erro inesperado', error);
+      return json({ version: '1.0', response: { outputSpeech: { type: 'PlainText', text: 'Deu um erro na skill. Tenta de novo.' }, shouldEndSession: true } });
+    }
   });
 }
