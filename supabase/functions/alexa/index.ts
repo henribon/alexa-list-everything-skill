@@ -198,13 +198,39 @@ export function rejectReason(event, code, now = Date.now()) {
   return null;
 }
 
+// Abrindo o endereço da skill no navegador (GET), a função simula a abertura da skill
+// e mostra cada etapa. Só lê as listas; não muda nada.
+async function diagnose(code) {
+  const result = {
+    funcao: 'no ar',
+    endereco_do_supabase: SUPABASE_URL ? 'ok' : 'FALTANDO',
+    chave_do_supabase: SUPABASE_KEY ? 'ok' : 'FALTANDO'
+  };
+  const rpc = supabaseRpc(SUPABASE_URL, SUPABASE_KEY, code);
+  try {
+    result.listas = (await rpc('alexa_lists', {})).map(entry => entry.name);
+  } catch (error) {
+    result.listas = `ERRO: ${error.message}${error.code ? ` (${error.code})` : ''}`;
+  }
+  const now = new Date().toISOString();
+  const launch = { version: '1.0', session: { new: true }, request: { type: 'LaunchRequest', timestamp: now } };
+  result.pedido_seria_aceito = rejectReason(launch, code) ?? 'sim';
+  try {
+    result.resposta_para_a_alexa = await handleAlexa(launch, rpc);
+  } catch (error) {
+    result.resposta_para_a_alexa = `ERRO: ${error.message}`;
+  }
+  return result;
+}
+
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 
 if (globalThis.Deno?.serve) {
   Deno.serve(async req => {
-    if (req.method !== 'POST') return json({ error: 'use POST' }, 405);
     const code = new URL(req.url).pathname.split('/').filter(Boolean).pop() ?? '';
+    if (req.method === 'GET' && code.length >= 24) return json(await diagnose(code));
+    if (req.method !== 'POST') return json({ error: 'use POST' }, 405);
     const event = await req.json().catch(() => null);
     const reason = rejectReason(event, code);
     if (reason) {
