@@ -3,13 +3,13 @@
     "publishingInformation": {
       "locales": {
         "pt-BR": {
-          "name": "Minhas Listas",
+          "name": "Nota",
           "summary": "Adicione, ouça e tire itens das suas listas.",
-          "description": "Guarda listas como mercado e eventos. Diga: Alexa, pede para minhas listas adicionar leite no mercado. As listas também aparecem no app.",
+          "description": "Guarda listas como mercado e eventos. Diga: Alexa, pede para nota adicionar leite no mercado. As listas também aparecem no app.",
           "examplePhrases": [
-            "Alexa, abre minhas listas",
-            "Alexa, pede para minhas listas adicionar leite no mercado",
-            "Alexa, pergunta para minhas listas o que tem no mercado"
+            "Alexa, abre nota",
+            "Alexa, pede para nota adicionar leite no mercado",
+            "Alexa, pergunta para nota o que tem no mercado"
           ],
           "keywords": [
             "lista",

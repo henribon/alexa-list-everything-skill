@@ -296,11 +296,12 @@ export class AlexaPanel {
 
   #render() {
     const examples = [
-      'Alexa, pede para minhas listas adicionar leite no mercado',
-      'Alexa, pede para minhas listas colocar show do sábado em eventos',
-      'Alexa, pergunta para minhas listas o que tem no mercado',
-      'Alexa, pede para minhas listas tirar leite do mercado',
-      'Alexa, abre minhas listas'
+      'Alexa, pede para nota adicionar leite no mercado',
+      'Alexa, pede para nota adicionar leite e pão e ovos no mercado',
+      'Alexa, pede para nota colocar show do sábado em eventos',
+      'Alexa, pergunta para nota o que tem no mercado',
+      'Alexa, pede para nota tirar leite do mercado',
+      'Alexa, abre nota'
     ];
     this.#el.replaceChildren(
       h('div', { class: 'card-head' },
@@ -308,7 +309,7 @@ export class AlexaPanel {
         h('button', { class: 'icon-btn', 'aria-label': 'Fechar', onclick: () => this.close() }, '×')),
       h('div', { class: 'card-body' },
         h('h2', { class: 'card-title' }, 'fale com suas listas'),
-        h('p', { class: 'lead' }, 'Se a lista não existir, a Alexa cria. O app atualiza sozinho.'),
+        h('p', { class: 'lead' }, 'Para vários itens, diga “e” entre cada um. Se a lista não existir, a Alexa cria. O app atualiza sozinho.'),
         h('ul', { class: 'examples' }, examples.map(example => h('li', {}, `“${example}”`))),
         h('section', { class: 'section' },
           h('h3', {}, 'ligar a skill'),
