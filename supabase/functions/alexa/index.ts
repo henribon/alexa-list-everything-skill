@@ -1,21 +1,35 @@
-const https = require('https');
-const config = require('./config');
+// @ts-nocheck: código em JavaScript simples, sem tipos
+// Skill "Nota" da Alexa, rodando como Edge Function do Supabase.
+//
+// Configuração no Supabase (Edge Functions → Secrets), uma vez:
+//   LISTAS_CODIGO   o "código da skill" gerado no app (botão alexa)
+//   ALEXA_SKILL_ID  o ID da skill no console da Alexa (amzn1.ask.skill....)
+// A função só aceita pedidos da skill com esse ID, e só mexe nas listas do dono do código.
+//
+// Endereço para colar no console da Alexa (Build → Endpoint → HTTPS):
+//   https://SEU-PROJETO.supabase.co/functions/v1/alexa
+//
+// No Supabase, desligue "Verify JWT" desta função: a Alexa não manda login do Supabase.
 
-const TIMEOUT_MS = 6000;
+const SUPABASE_URL = globalThis.Deno?.env.get('SUPABASE_URL');
+const SUPABASE_KEY = globalThis.Deno?.env.get('SUPABASE_ANON_KEY');
+const LISTAS_CODIGO = (globalThis.Deno?.env.get('LISTAS_CODIGO') ?? '').trim();
+const ALEXA_SKILL_ID = (globalThis.Deno?.env.get('ALEXA_SKILL_ID') ?? '').trim();
+const MAX_AGE_MS = 150_000;
 const REPROMPT = 'Quer fazer mais alguma coisa? Por exemplo: o que tem no mercado?';
 const HELP = 'Você pode dizer: adiciona leite no mercado, o que tem no mercado, tira leite do mercado, ou quais listas eu tenho. O que vai ser?';
 
-exports.handler = async event => {
+export async function handleAlexa(event, rpc) {
   const request = event.request;
   const conversation = event.session && event.session.new === false;
   try {
     if (request.type === 'LaunchRequest') {
       const response = reply('Oi! O que vamos anotar? Por exemplo: adiciona leite no mercado.', HELP);
-      return withListNames(response);
+      return withListNames(response, rpc);
     }
     if (request.type === 'SessionEndedRequest') return { version: '1.0', response: {} };
     if (request.type === 'IntentRequest') {
-      const speech = await answer(request.intent);
+      const speech = await answer(request.intent, rpc);
       if (speech === null) return reply('Até mais!');
       if (speech.ask) return reply(speech.ask, speech.ask);
       return conversation ? reply(`${speech} Mais alguma coisa?`, REPROMPT) : reply(speech);
@@ -25,9 +39,9 @@ exports.handler = async event => {
     return reply(errorSpeech(error));
   }
   return reply('Não entendi.');
-};
+}
 
-async function answer(intent) {
+async function answer(intent, rpc) {
   const item = slot(intent, 'item');
   const list = cleanList(slot(intent, 'lista'));
 
@@ -102,9 +116,15 @@ function slot(intent, name) {
 }
 
 // Ensina para a Alexa os nomes das listas, para ela reconhecer melhor durante a conversa.
-async function withListNames(response) {
+async function withListNames(response, rpc) {
   try {
-    const lists = await rpc('alexa_lists', {});
+    const seen = new Set();
+    const lists = (await rpc('alexa_lists', {})).filter(entry => {
+      const key = entry.name.trim().toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
     if (!lists.length) return response;
     response.response.directives = [{
       type: 'Dialog.UpdateDynamicEntities',
@@ -113,7 +133,7 @@ async function withListNames(response) {
         name: 'LISTA',
         values: lists.map((entry, index) => ({
           id: `lista_${index}`,
-          name: { value: entry.name, synonyms: [`lista ${entry.name}`, `lista de ${entry.name}`] }
+          name: { value: entry.name.trim(), synonyms: [`lista ${entry.name.trim()}`, `lista de ${entry.name.trim()}`] }
         }))
       }]
     }];
@@ -147,8 +167,7 @@ function joinPt(words) {
 }
 
 function errorSpeech(error) {
-  if (error.code === '28000') return 'Não consegui abrir suas listas. Confira se o código do app está certo na skill.';
-  if (config.token.startsWith('COLE-AQUI')) return 'Falta colar o código do app na skill. Abra o app, toque no microfone e siga as instruções.';
+  if (error.code === '28000') return 'Não consegui abrir suas listas. Confira se o endereço da skill tem o código certo do app.';
   return 'Não consegui falar com suas listas agora. Tenta de novo daqui a pouco.';
 }
 
@@ -158,38 +177,78 @@ function reply(text, reprompt) {
   return { version: '1.0', response };
 }
 
-function rpc(name, args) {
-  const url = new URL(`/rest/v1/rpc/${name}`, config.supabaseUrl);
-  const body = JSON.stringify({ p_token: config.token, ...args });
-  return new Promise((resolve, reject) => {
-    const req = https.request(url, {
+export function supabaseRpc(baseUrl, key, code) {
+  return async (name, args) => {
+    const res = await fetch(`${baseUrl}/rest/v1/rpc/${name}`, {
       method: 'POST',
-      timeout: TIMEOUT_MS,
-      headers: {
-        'content-type': 'application/json',
-        'content-length': Buffer.byteLength(body),
-        apikey: config.supabaseKey
-      }
-    }, res => {
-      let data = '';
-      res.setEncoding('utf8');
-      res.on('data', chunk => { data += chunk; });
-      res.on('end', () => {
-        let json = null;
-        try { json = data ? JSON.parse(data) : null; } catch { /* resposta sem JSON */ }
-        if (res.statusCode >= 400) {
-          const error = new Error((json && json.message) || `HTTP ${res.statusCode}`);
-          error.code = json && json.code;
-          reject(error);
-        } else {
-          resolve(json);
-        }
-      });
+      headers: { 'content-type': 'application/json', apikey: key },
+      body: JSON.stringify({ p_token: code, ...args }),
+      signal: AbortSignal.timeout(6000)
     });
-    req.on('timeout', () => req.destroy(new Error('timeout')));
-    req.on('error', reject);
-    req.end(body);
-  });
+    const json = await res.json().catch(() => null);
+    if (!res.ok) {
+      const error = new Error((json && json.message) || `HTTP ${res.status}`);
+      error.code = json && json.code;
+      throw error;
+    }
+    return json;
+  };
 }
 
-exports._test = { cleanList, splitItems, joinPt };
+// Recusa pedidos sem código, de outra skill, sem formato da Alexa ou velhos demais
+// (para ninguém reenviar um pedido antigo).
+export function rejectReason(event, code, skillId, now = Date.now()) {
+  if (!code || code.length < 24) return 'sem código: configure o segredo LISTAS_CODIGO';
+  if (!skillId) return 'sem ID da skill: configure o segredo ALEXA_SKILL_ID';
+  if (!event || !event.request || !event.request.type || event.version !== '1.0') return 'não é um pedido da Alexa';
+  const application = event.context?.System?.application?.applicationId ?? event.session?.application?.applicationId;
+  if (application !== skillId) return `pedido de outra skill (${application})`;
+  const sent = Date.parse(event.request.timestamp);
+  if (!Number.isFinite(sent) || Math.abs(now - sent) > MAX_AGE_MS) return 'pedido velho';
+  return null;
+}
+
+// Abrindo o endereço da função no navegador (GET), ela mostra se está configurada
+// e se consegue ler o banco. Não mostra nem muda as listas.
+async function diagnose() {
+  const result = {
+    funcao: 'no ar',
+    segredo_LISTAS_CODIGO: LISTAS_CODIGO.length >= 24 ? 'ok' : 'FALTANDO',
+    segredo_ALEXA_SKILL_ID: ALEXA_SKILL_ID.startsWith('amzn1.ask.skill.') ? 'ok' : 'FALTANDO',
+    endereco_do_supabase: SUPABASE_URL ? 'ok' : 'FALTANDO',
+    chave_do_supabase: SUPABASE_KEY ? 'ok' : 'FALTANDO'
+  };
+  if (result.segredo_LISTAS_CODIGO === 'ok') {
+    try {
+      const lists = await supabaseRpc(SUPABASE_URL, SUPABASE_KEY, LISTAS_CODIGO)('alexa_lists', {});
+      result.leitura_das_listas = `ok (${lists.length} ${lists.length === 1 ? 'lista' : 'listas'})`;
+    } catch (error) {
+      result.leitura_das_listas = `ERRO: ${error.message}${error.code === '28000' ? ' (o código não bate com o do app)' : ''}`;
+    }
+  }
+  return result;
+}
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
+
+if (globalThis.Deno?.serve) {
+  Deno.serve(async req => {
+    if (req.method === 'GET') return json(await diagnose());
+    if (req.method !== 'POST') return json({ error: 'use POST' }, 405);
+    const event = await req.json().catch(() => null);
+    const reason = rejectReason(event, LISTAS_CODIGO, ALEXA_SKILL_ID);
+    if (reason) {
+      console.error(`pedido recusado: ${reason}`, { timestamp: event?.request?.timestamp, agora: new Date().toISOString() });
+      return json({ error: reason }, 400);
+    }
+    try {
+      const answer = await handleAlexa(event, supabaseRpc(SUPABASE_URL, SUPABASE_KEY, LISTAS_CODIGO));
+      console.log(`ok: ${event.request.type}`);
+      return json(answer);
+    } catch (error) {
+      console.error('erro inesperado', error);
+      return json({ version: '1.0', response: { outputSpeech: { type: 'PlainText', text: 'Deu um erro na skill. Tenta de novo.' }, shouldEndSession: true } });
+    }
+  });
+}

@@ -262,10 +262,13 @@ export class AlexaPanel {
   #toast;
   #token = undefined;
 
-  constructor(el, store, toast) {
+  #supabaseUrl;
+
+  constructor(el, store, toast, supabaseUrl) {
     this.#el = el;
     this.#store = store;
     this.#toast = toast;
+    this.#supabaseUrl = supabaseUrl;
   }
 
   get isOpen() {
@@ -293,11 +296,12 @@ export class AlexaPanel {
 
   #render() {
     const examples = [
-      'Alexa, pede para minhas listas adicionar leite no mercado',
-      'Alexa, pede para minhas listas colocar show do sábado em eventos',
-      'Alexa, pergunta para minhas listas o que tem no mercado',
-      'Alexa, pede para minhas listas tirar leite do mercado',
-      'Alexa, abre minhas listas'
+      'Alexa, pede para nota adicionar leite no mercado',
+      'Alexa, pede para nota adicionar leite e pão e ovos no mercado',
+      'Alexa, pede para nota colocar show do sábado em eventos',
+      'Alexa, pergunta para nota o que tem no mercado',
+      'Alexa, pede para nota tirar leite do mercado',
+      'Alexa, abre nota'
     ];
     this.#el.replaceChildren(
       h('div', { class: 'card-head' },
@@ -305,10 +309,10 @@ export class AlexaPanel {
         h('button', { class: 'icon-btn', 'aria-label': 'Fechar', onclick: () => this.close() }, '×')),
       h('div', { class: 'card-body' },
         h('h2', { class: 'card-title' }, 'fale com suas listas'),
-        h('p', { class: 'lead' }, 'Se a lista não existir, a Alexa cria. O app atualiza sozinho.'),
+        h('p', { class: 'lead' }, 'Para vários itens, diga “e” entre cada um. Se a lista não existir, a Alexa cria. O app atualiza sozinho.'),
         h('ul', { class: 'examples' }, examples.map(example => h('li', {}, `“${example}”`))),
         h('section', { class: 'section' },
-          h('h3', {}, 'código da skill'),
+          h('h3', {}, 'ligar a skill'),
           ...this.#tokenBlock())));
   }
 
@@ -318,7 +322,7 @@ export class AlexaPanel {
     }
     if (this.#token === undefined) return [h('p', { class: 'muted-note' }, 'carregando…')];
     const generate = async () => {
-      if (this.#token && !confirm('Gerar um código novo desliga o atual. A skill só volta a funcionar depois que você colar o novo. Continuar?')) return;
+      if (this.#token && !confirm('Gerar um código novo desliga o atual. A skill só volta a funcionar depois que você trocar o segredo LISTAS_CODIGO no Supabase. Continuar?')) return;
       try {
         this.#token = await this.#store.newAlexaToken();
         this.#render();
@@ -329,17 +333,25 @@ export class AlexaPanel {
     };
     if (!this.#token) {
       return [
-        h('p', { class: 'muted-note' }, 'A skill precisa de um código para achar as suas listas.'),
+        h('p', { class: 'muted-note' }, 'A skill precisa de um código secreto para achar as suas listas.'),
         h('button', { class: 'btn primary', onclick: generate }, 'gerar código')
       ];
     }
-    const copy = async () => {
-      await navigator.clipboard.writeText(this.#token);
-      this.#toast('código copiado');
-    };
+    const endpoint = `${this.#supabaseUrl}/functions/v1/alexa`;
+    const field = (label, value, note) => [
+      h('p', { class: 'field-label' }, label),
+      h('div', { class: 'token' }, h('code', {}, value), h('button', {
+        class: 'quiet',
+        onclick: async () => {
+          await navigator.clipboard.writeText(value);
+          this.#toast('copiado');
+        }
+      }, 'copiar')),
+      note ? h('p', { class: 'muted-note' }, note) : null
+    ];
     return [
-      h('div', { class: 'token' }, h('code', {}, this.#token), h('button', { class: 'quiet', onclick: copy }, 'copiar')),
-      h('p', { class: 'muted-note' }, 'Cole em lambda/config.js, no campo token, na aba Code da skill. Quem tiver esse código consegue mexer nas suas listas.'),
+      ...field('1. código secreto', this.#token, 'No Supabase: Edge Functions → Secrets → LISTAS_CODIGO. Quem tiver esse código consegue mexer nas suas listas: não compartilhe.'),
+      ...field('2. endereço da skill', endpoint, 'No console da Alexa: Build → Endpoint → HTTPS.'),
       h('button', { class: 'quiet', onclick: generate }, 'gerar outro código')
     ];
   }
