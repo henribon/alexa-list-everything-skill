@@ -60,18 +60,25 @@ O app fica em `https://henribon.github.io/alexa-list-everything-skill/`. No celu
 O código da skill é o arquivo [`supabase/functions/alexa/index.ts`](supabase/functions/alexa/index.ts). Ele roda como uma Edge Function no mesmo projeto do jardim (grátis até 500 mil chamadas por mês).
 
 1. No Supabase, abra **Edge Functions** e clique em **Deploy a new function → Via Editor**.
-2. Apague o exemplo, cole o conteúdo de `supabase/functions/alexa/index.ts`, dê o nome **`alexa`** e clique em **Deploy function**.
-3. Abra a função **alexa** → **Details** e **desligue "Verify JWT with legacy secret"** (ou "Enforce JWT verification"). Salve. A Alexa não manda login do Supabase; quem protege a função é o código secreto no endereço.
+2. Troque o nome sugerido para **`alexa`** antes de tudo (o nome vira o endereço e não muda depois).
+3. Deixe um único arquivo, `index.ts`. Apague o exemplo, cole o conteúdo de `supabase/functions/alexa/index.ts` e clique em **Deploy function**.
+4. Abra a função **alexa** → **Details** e **desligue "Verify JWT"**. Salve. A Alexa não manda login do Supabase; quem protege a função são os segredos abaixo.
 
-### 4. Gerar o endereço da skill no app
+### 4. Guardar os segredos da função
 
-No app, toque no **microfone → gerar endereço** e depois em **copiar**. O endereço fica assim:
+1. No app, toque em **alexa → gerar código** e copie o **código secreto**.
+2. No Supabase, abra **Edge Functions → Secrets** e adicione:
 
-```
-https://fmcrrwkwgyuzttzzmytj.supabase.co/functions/v1/alexa/<código secreto>
-```
+| nome | valor |
+| --- | --- |
+| `LISTAS_CODIGO` | o código secreto do app |
+| `ALEXA_SKILL_ID` | o ID da skill, no console da Alexa (começa com `amzn1.ask.skill.`; aparece na lista de skills, em **Copy Skill ID**) |
 
-> Esse endereço é a chave das suas listas: quem tiver ele consegue mexer nelas. Ele fica só no console da Alexa, **não** coloque no GitHub nem compartilhe. Se vazar, gere outro no app (o antigo para de funcionar na hora) e cole o novo no console da Alexa.
+A função só aceita pedidos vindos da skill com esse ID e só mexe nas listas do dono desse código. Ela também recusa pedidos com mais de 150 segundos (para ninguém reenviar um pedido antigo).
+
+3. Confira abrindo no navegador `https://fmcrrwkwgyuzttzzmytj.supabase.co/functions/v1/alexa`. Tudo tem que aparecer como `ok`, e a leitura das listas como `ok (N listas)`.
+
+> Se o código vazar, gere outro no app (o antigo para de funcionar na hora) e troque o segredo `LISTAS_CODIGO`.
 
 ### 5. Criar a skill da Alexa
 
@@ -81,7 +88,7 @@ Use a mesma conta Amazon do seu Echo. A skill fica em modo de desenvolvimento, s
 2. Nome: **Minhas Listas**. Idioma: **Portuguese (BR)**.
 3. Experiência: **Other**. Modelo: **Custom**. Hospedagem: **Provision your own** (seu próprio servidor). Template: **Start from Scratch** (se ele perguntar).
 4. **Modelo de voz:** em **Build → Interaction Model → JSON Editor**, apague tudo, cole o conteúdo de [`skill-package/interactionModels/custom/pt-BR.json`](skill-package/interactionModels/custom/pt-BR.json), clique em **Save** e depois em **Build skill**.
-5. **Endereço:** em **Build → Endpoint**, escolha **HTTPS**. Em **Default Region**, cole o endereço copiado do app. No tipo de certificado, escolha **My development endpoint has a certificate from a trusted certificate authority**. Clique em **Save**.
+5. **Endereço:** em **Build → Endpoint**, escolha **HTTPS**. Em **Default Region**, cole `https://fmcrrwkwgyuzttzzmytj.supabase.co/functions/v1/alexa` (o app também mostra esse endereço). No tipo de certificado, escolha **My development endpoint has a certificate from a trusted certificate authority**. Clique em **Save**.
 6. **Testar:** na aba **Test**, mude de *Off* para **Development** e escreva "abre minhas listas". Se funcionar ali, já funciona no seu Echo e no app Alexa do celular.
 
 > **Trocar o nome de invocação:** em **Build → Invocation**, ou no campo `invocationName` do JSON. Precisa ter pelo menos duas palavras.
@@ -104,7 +111,7 @@ skill-package/                  manifesto e modelo de voz (pt-BR) da skill
 supabase/functions/alexa/       código da skill (Edge Function do Supabase)
 ```
 
-Como a skill fala com o banco: ela chama as funções `alexa_add`, `alexa_read`, `alexa_remove` e `alexa_lists` do Supabase passando o código secreto que vem no fim do endereço. As funções descobrem de quem é o código e só mexem nas listas dessa pessoa. Sem um código válido, nada acontece. A Edge Function também recusa pedidos que não têm o formato da Alexa ou que têm mais de 150 segundos (para ninguém reenviar um pedido antigo).
+Como a skill fala com o banco: ela chama as funções `alexa_add`, `alexa_read`, `alexa_remove` e `alexa_lists` do Supabase passando o código secreto guardado nos segredos da função. As funções descobrem de quem é o código e só mexem nas listas dessa pessoa. Sem um código válido, nada acontece. A Edge Function só aceita pedidos da sua skill (pelo ID) e recusa pedidos com mais de 150 segundos.
 
 ## Rodar localmente
 

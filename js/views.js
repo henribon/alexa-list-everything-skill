@@ -311,7 +311,7 @@ export class AlexaPanel {
         h('p', { class: 'lead' }, 'Se a lista não existir, a Alexa cria. O app atualiza sozinho.'),
         h('ul', { class: 'examples' }, examples.map(example => h('li', {}, `“${example}”`))),
         h('section', { class: 'section' },
-          h('h3', {}, 'endereço da skill'),
+          h('h3', {}, 'ligar a skill'),
           ...this.#tokenBlock())));
   }
 
@@ -321,7 +321,7 @@ export class AlexaPanel {
     }
     if (this.#token === undefined) return [h('p', { class: 'muted-note' }, 'carregando…')];
     const generate = async () => {
-      if (this.#token && !confirm('Gerar um endereço novo desliga o atual. A skill só volta a funcionar depois que você colar o novo no console da Alexa. Continuar?')) return;
+      if (this.#token && !confirm('Gerar um código novo desliga o atual. A skill só volta a funcionar depois que você trocar o segredo LISTAS_CODIGO no Supabase. Continuar?')) return;
       try {
         this.#token = await this.#store.newAlexaToken();
         this.#render();
@@ -332,19 +332,26 @@ export class AlexaPanel {
     };
     if (!this.#token) {
       return [
-        h('p', { class: 'muted-note' }, 'A skill precisa de um endereço com um código secreto para achar as suas listas.'),
-        h('button', { class: 'btn primary', onclick: generate }, 'gerar endereço')
+        h('p', { class: 'muted-note' }, 'A skill precisa de um código secreto para achar as suas listas.'),
+        h('button', { class: 'btn primary', onclick: generate }, 'gerar código')
       ];
     }
-    const endpoint = `${this.#supabaseUrl}/functions/v1/alexa/${this.#token}`;
-    const copy = async () => {
-      await navigator.clipboard.writeText(endpoint);
-      this.#toast('endereço copiado');
-    };
+    const endpoint = `${this.#supabaseUrl}/functions/v1/alexa`;
+    const field = (label, value, note) => [
+      h('p', { class: 'field-label' }, label),
+      h('div', { class: 'token' }, h('code', {}, value), h('button', {
+        class: 'quiet',
+        onclick: async () => {
+          await navigator.clipboard.writeText(value);
+          this.#toast('copiado');
+        }
+      }, 'copiar')),
+      note ? h('p', { class: 'muted-note' }, note) : null
+    ];
     return [
-      h('div', { class: 'token' }, h('code', {}, endpoint), h('button', { class: 'quiet', onclick: copy }, 'copiar')),
-      h('p', { class: 'muted-note' }, 'Cole no console da Alexa, em Build → Endpoint → HTTPS. Quem tiver esse endereço consegue mexer nas suas listas: não compartilhe.'),
-      h('button', { class: 'quiet', onclick: generate }, 'gerar outro endereço')
+      ...field('1. código secreto', this.#token, 'No Supabase: Edge Functions → Secrets → LISTAS_CODIGO. Quem tiver esse código consegue mexer nas suas listas: não compartilhe.'),
+      ...field('2. endereço da skill', endpoint, 'No console da Alexa: Build → Endpoint → HTTPS.'),
+      h('button', { class: 'quiet', onclick: generate }, 'gerar outro código')
     ];
   }
 }

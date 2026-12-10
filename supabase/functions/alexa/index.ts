@@ -1,14 +1,19 @@
 // Skill "Minhas Listas" da Alexa, rodando como Edge Function do Supabase.
 //
+// Configuração no Supabase (Edge Functions → Secrets), uma vez:
+//   LISTAS_CODIGO   o "código da skill" gerado no app (botão alexa)
+//   ALEXA_SKILL_ID  o ID da skill no console da Alexa (amzn1.ask.skill....)
+// A função só aceita pedidos da skill com esse ID, e só mexe nas listas do dono do código.
+//
 // Endereço para colar no console da Alexa (Build → Endpoint → HTTPS):
-//   https://SEU-PROJETO.supabase.co/functions/v1/alexa/CODIGO-DO-APP
-// O código no fim do endereço é o "código da skill" gerado no app. Só quem tem esse
-// endereço consegue mexer nas listas, então ele não deve ir para o GitHub.
+//   https://SEU-PROJETO.supabase.co/functions/v1/alexa
 //
 // No Supabase, desligue "Verify JWT" desta função: a Alexa não manda login do Supabase.
 
 const SUPABASE_URL = globalThis.Deno?.env.get('SUPABASE_URL');
 const SUPABASE_KEY = globalThis.Deno?.env.get('SUPABASE_ANON_KEY');
+const LISTAS_CODIGO = (globalThis.Deno?.env.get('LISTAS_CODIGO') ?? '').trim();
+const ALEXA_SKILL_ID = (globalThis.Deno?.env.get('ALEXA_SKILL_ID') ?? '').trim();
 const MAX_AGE_MS = 150_000;
 const REPROMPT = 'Quer fazer mais alguma coisa? Por exemplo: o que tem no mercado?';
 const HELP = 'Você pode dizer: adiciona leite no mercado, o que tem no mercado, tira leite do mercado, ou quais listas eu tenho. O que vai ser?';
@@ -189,36 +194,36 @@ export function supabaseRpc(baseUrl, key, code) {
   };
 }
 
-// Recusa pedidos sem código, que não parecem da Alexa ou velhos demais (reenvio de um pedido antigo).
-export function rejectReason(event, code, now = Date.now()) {
-  if (!code || code.length < 24) return 'sem código';
+// Recusa pedidos sem código, de outra skill, sem formato da Alexa ou velhos demais
+// (para ninguém reenviar um pedido antigo).
+export function rejectReason(event, code, skillId, now = Date.now()) {
+  if (!code || code.length < 24) return 'sem código: configure o segredo LISTAS_CODIGO';
+  if (!skillId) return 'sem ID da skill: configure o segredo ALEXA_SKILL_ID';
   if (!event || !event.request || !event.request.type || event.version !== '1.0') return 'não é um pedido da Alexa';
+  const application = event.context?.System?.application?.applicationId ?? event.session?.application?.applicationId;
+  if (application !== skillId) return `pedido de outra skill (${application})`;
   const sent = Date.parse(event.request.timestamp);
   if (!Number.isFinite(sent) || Math.abs(now - sent) > MAX_AGE_MS) return 'pedido velho';
   return null;
 }
 
-// Abrindo o endereço da skill no navegador (GET), a função simula a abertura da skill
-// e mostra cada etapa. Só lê as listas; não muda nada.
-async function diagnose(code) {
+// Abrindo o endereço da função no navegador (GET), ela mostra se está configurada
+// e se consegue ler o banco. Não mostra nem muda as listas.
+async function diagnose() {
   const result = {
     funcao: 'no ar',
+    segredo_LISTAS_CODIGO: LISTAS_CODIGO.length >= 24 ? 'ok' : 'FALTANDO',
+    segredo_ALEXA_SKILL_ID: ALEXA_SKILL_ID.startsWith('amzn1.ask.skill.') ? 'ok' : 'FALTANDO',
     endereco_do_supabase: SUPABASE_URL ? 'ok' : 'FALTANDO',
     chave_do_supabase: SUPABASE_KEY ? 'ok' : 'FALTANDO'
   };
-  const rpc = supabaseRpc(SUPABASE_URL, SUPABASE_KEY, code);
-  try {
-    result.listas = (await rpc('alexa_lists', {})).map(entry => entry.name);
-  } catch (error) {
-    result.listas = `ERRO: ${error.message}${error.code ? ` (${error.code})` : ''}`;
-  }
-  const now = new Date().toISOString();
-  const launch = { version: '1.0', session: { new: true }, request: { type: 'LaunchRequest', timestamp: now } };
-  result.pedido_seria_aceito = rejectReason(launch, code) ?? 'sim';
-  try {
-    result.resposta_para_a_alexa = await handleAlexa(launch, rpc);
-  } catch (error) {
-    result.resposta_para_a_alexa = `ERRO: ${error.message}`;
+  if (result.segredo_LISTAS_CODIGO === 'ok') {
+    try {
+      const lists = await supabaseRpc(SUPABASE_URL, SUPABASE_KEY, LISTAS_CODIGO)('alexa_lists', {});
+      result.leitura_das_listas = `ok (${lists.length} ${lists.length === 1 ? 'lista' : 'listas'})`;
+    } catch (error) {
+      result.leitura_das_listas = `ERRO: ${error.message}${error.code === '28000' ? ' (o código não bate com o do app)' : ''}`;
+    }
   }
   return result;
 }
@@ -228,18 +233,16 @@ const json = (body, status = 200) =>
 
 if (globalThis.Deno?.serve) {
   Deno.serve(async req => {
-    const code = new URL(req.url).pathname.split('/').filter(Boolean).pop() ?? '';
-    if (req.method === 'GET' && code.length >= 24) return json(await diagnose(code));
+    if (req.method === 'GET') return json(await diagnose());
     if (req.method !== 'POST') return json({ error: 'use POST' }, 405);
     const event = await req.json().catch(() => null);
-    const reason = rejectReason(event, code);
+    const reason = rejectReason(event, LISTAS_CODIGO, ALEXA_SKILL_ID);
     if (reason) {
-      console.error(`pedido recusado: ${reason}`, { timestamp: event?.request?.timestamp, agora: new Date().toISOString(), tamanhoDoCodigo: code.length });
+      console.error(`pedido recusado: ${reason}`, { timestamp: event?.request?.timestamp, agora: new Date().toISOString() });
       return json({ error: reason }, 400);
     }
-    if (!SUPABASE_URL || !SUPABASE_KEY) console.error('faltam SUPABASE_URL ou SUPABASE_ANON_KEY no ambiente da função');
     try {
-      const answer = await handleAlexa(event, supabaseRpc(SUPABASE_URL, SUPABASE_KEY, code));
+      const answer = await handleAlexa(event, supabaseRpc(SUPABASE_URL, SUPABASE_KEY, LISTAS_CODIGO));
       console.log(`ok: ${event.request.type}`);
       return json(answer);
     } catch (error) {
