@@ -11,16 +11,27 @@
             "Alexa, pede para minhas listas adicionar leite no mercado",
             "Alexa, pergunta para minhas listas o que tem no mercado"
           ],
-          "keywords": ["lista", "mercado", "compras"]
+          "keywords": [
+            "lista",
+            "mercado",
+            "compras"
+          ]
         }
       },
       "isAvailableWorldwide": false,
-      "distributionCountries": ["BR"],
+      "distributionCountries": [
+        "BR"
+      ],
       "testingInstructions": "Uso pessoal.",
       "category": "ORGANIZERS_AND_ASSISTANTS"
     },
     "apis": {
-      "custom": {}
+      "custom": {
+        "endpoint": {
+          "uri": "https://SEU-PROJETO.supabase.co/functions/v1/alexa/CODIGO-DO-APP",
+          "sslCertificateType": "Trusted"
+        }
+      }
     },
     "manifestVersion": "1.0"
   }

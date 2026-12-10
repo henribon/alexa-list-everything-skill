@@ -1,8 +1,0 @@
-{
-  "name": "minhas-listas-skill",
-  "version": "1.0.0",
-  "description": "Skill da Alexa que adiciona, lê e tira itens das listas",
-  "main": "index.js",
-  "private": true,
-  "dependencies": {}
-}

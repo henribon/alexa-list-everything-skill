@@ -57,7 +57,7 @@ async function start() {
   const { store, signOut } = await connect();
   const model = new Lists(store, toast);
   const page = $('page');
-  const alexa = new AlexaPanel($('alexa'), store, toast);
+  const alexa = new AlexaPanel($('alexa'), store, toast, config.supabaseUrl);
   const listPage = new ListPage(page, model, { onRemoved: () => goTo(null) });
   $('app').hidden = false;
 

@@ -262,10 +262,13 @@ export class AlexaPanel {
   #toast;
   #token = undefined;
 
-  constructor(el, store, toast) {
+  #supabaseUrl;
+
+  constructor(el, store, toast, supabaseUrl) {
     this.#el = el;
     this.#store = store;
     this.#toast = toast;
+    this.#supabaseUrl = supabaseUrl;
   }
 
   get isOpen() {
@@ -308,7 +311,7 @@ export class AlexaPanel {
         h('p', { class: 'lead' }, 'Se a lista não existir, a Alexa cria. O app atualiza sozinho.'),
         h('ul', { class: 'examples' }, examples.map(example => h('li', {}, `“${example}”`))),
         h('section', { class: 'section' },
-          h('h3', {}, 'código da skill'),
+          h('h3', {}, 'endereço da skill'),
           ...this.#tokenBlock())));
   }
 
@@ -318,7 +321,7 @@ export class AlexaPanel {
     }
     if (this.#token === undefined) return [h('p', { class: 'muted-note' }, 'carregando…')];
     const generate = async () => {
-      if (this.#token && !confirm('Gerar um código novo desliga o atual. A skill só volta a funcionar depois que você colar o novo. Continuar?')) return;
+      if (this.#token && !confirm('Gerar um endereço novo desliga o atual. A skill só volta a funcionar depois que você colar o novo no console da Alexa. Continuar?')) return;
       try {
         this.#token = await this.#store.newAlexaToken();
         this.#render();
@@ -329,18 +332,19 @@ export class AlexaPanel {
     };
     if (!this.#token) {
       return [
-        h('p', { class: 'muted-note' }, 'A skill precisa de um código para achar as suas listas.'),
-        h('button', { class: 'btn primary', onclick: generate }, 'gerar código')
+        h('p', { class: 'muted-note' }, 'A skill precisa de um endereço com um código secreto para achar as suas listas.'),
+        h('button', { class: 'btn primary', onclick: generate }, 'gerar endereço')
       ];
     }
+    const endpoint = `${this.#supabaseUrl}/functions/v1/alexa/${this.#token}`;
     const copy = async () => {
-      await navigator.clipboard.writeText(this.#token);
-      this.#toast('código copiado');
+      await navigator.clipboard.writeText(endpoint);
+      this.#toast('endereço copiado');
     };
     return [
-      h('div', { class: 'token' }, h('code', {}, this.#token), h('button', { class: 'quiet', onclick: copy }, 'copiar')),
-      h('p', { class: 'muted-note' }, 'Cole em lambda/config.js, no campo token, na aba Code da skill. Quem tiver esse código consegue mexer nas suas listas.'),
-      h('button', { class: 'quiet', onclick: generate }, 'gerar outro código')
+      h('div', { class: 'token' }, h('code', {}, endpoint), h('button', { class: 'quiet', onclick: copy }, 'copiar')),
+      h('p', { class: 'muted-note' }, 'Cole no console da Alexa, em Build → Endpoint → HTTPS. Quem tiver esse endereço consegue mexer nas suas listas: não compartilhe.'),
+      h('button', { class: 'quiet', onclick: generate }, 'gerar outro endereço')
     ];
   }
 }
