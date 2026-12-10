@@ -5,7 +5,9 @@ export class Auth {
 
   constructor({ supabaseUrl, supabaseAnonKey }) {
     this.#client = createClient(supabaseUrl, supabaseAnonKey, {
-      auth: { persistSession: true, autoRefreshToken: true }
+      // login próprio: o jardim fica no mesmo endereço (henribon.github.io) e não pode
+      // compartilhar a sessão, senão quem está logado no jardim entra direto aqui
+      auth: { persistSession: true, autoRefreshToken: true, storageKey: 'listas-auth' }
     });
   }
 
