@@ -112,7 +112,13 @@ function slot(intent, name) {
 // Ensina para a Alexa os nomes das listas, para ela reconhecer melhor durante a conversa.
 async function withListNames(response, rpc) {
   try {
-    const lists = await rpc('alexa_lists', {});
+    const seen = new Set();
+    const lists = (await rpc('alexa_lists', {})).filter(entry => {
+      const key = entry.name.trim().toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
     if (!lists.length) return response;
     response.response.directives = [{
       type: 'Dialog.UpdateDynamicEntities',
@@ -121,7 +127,7 @@ async function withListNames(response, rpc) {
         name: 'LISTA',
         values: lists.map((entry, index) => ({
           id: `lista_${index}`,
-          name: { value: entry.name, synonyms: [`lista ${entry.name}`, `lista de ${entry.name}`] }
+          name: { value: entry.name.trim(), synonyms: [`lista ${entry.name.trim()}`, `lista de ${entry.name.trim()}`] }
         }))
       }]
     }];
