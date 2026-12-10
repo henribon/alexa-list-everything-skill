@@ -1,3 +1,4 @@
+// @ts-nocheck: código em JavaScript simples, sem tipos
 // Skill "Minhas Listas" da Alexa, rodando como Edge Function do Supabase.
 //
 // Configuração no Supabase (Edge Functions → Secrets), uma vez:
