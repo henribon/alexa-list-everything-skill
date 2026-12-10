@@ -1,0 +1,27 @@
+{
+  "manifest": {
+    "publishingInformation": {
+      "locales": {
+        "pt-BR": {
+          "name": "Minhas Listas",
+          "summary": "Adicione, ouça e tire itens das suas listas.",
+          "description": "Guarda listas como mercado e eventos. Diga: Alexa, pede para minhas listas adicionar leite no mercado. As listas também aparecem no app.",
+          "examplePhrases": [
+            "Alexa, abre minhas listas",
+            "Alexa, pede para minhas listas adicionar leite no mercado",
+            "Alexa, pergunta para minhas listas o que tem no mercado"
+          ],
+          "keywords": ["lista", "mercado", "compras"]
+        }
+      },
+      "isAvailableWorldwide": false,
+      "distributionCountries": ["BR"],
+      "testingInstructions": "Uso pessoal.",
+      "category": "ORGANIZERS_AND_ASSISTANTS"
+    },
+    "apis": {
+      "custom": {}
+    },
+    "manifestVersion": "1.0"
+  }
+}

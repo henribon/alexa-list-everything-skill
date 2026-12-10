@@ -1,0 +1,197 @@
+-- listas: tabelas, regras de acesso e as funções que a skill da Alexa chama.
+-- Pode rodar mais de uma vez no SQL Editor do Supabase.
+
+create table if not exists public.lists (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  name text not null default '',
+  color text,
+  position double precision not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.list_items (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  list_id uuid not null references public.lists (id) on delete cascade,
+  text text not null default '',
+  done boolean not null default false,
+  position double precision not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists lists_user_idx on public.lists (user_id);
+create index if not exists list_items_list_idx on public.list_items (list_id);
+
+-- código que a skill usa para falar com as suas listas (um por pessoa)
+create table if not exists public.alexa_tokens (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  token text not null unique check (length(token) >= 24),
+  created_at timestamptz not null default now()
+);
+
+alter table public.lists enable row level security;
+alter table public.list_items enable row level security;
+alter table public.alexa_tokens enable row level security;
+
+drop policy if exists "lists_owner" on public.lists;
+create policy "lists_owner" on public.lists
+  for all to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+drop policy if exists "list_items_owner" on public.list_items;
+create policy "list_items_owner" on public.list_items
+  for all to authenticated
+  using (user_id = auth.uid())
+  with check (
+    user_id = auth.uid()
+    and exists (select 1 from public.lists where lists.id = list_id and lists.user_id = auth.uid())
+  );
+
+drop policy if exists "alexa_tokens_owner" on public.alexa_tokens;
+create policy "alexa_tokens_owner" on public.alexa_tokens
+  for all to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+-- "Mercado", "mercados" e "mércado" viram a mesma chave
+create or replace function public.list_key(value text) returns text
+language sql immutable set search_path = public as $$
+  select rtrim(
+    regexp_replace(
+      translate(lower(trim(coalesce(value, ''))), 'áàâãäéèêëíìîïóòôõöúùûüçñ', 'aaaaaeeeeiiiiooooouuuucn'),
+      '\s+', ' ', 'g'),
+    's')
+$$;
+
+create or replace function public.alexa_user(p_token text) returns uuid
+language plpgsql stable security definer set search_path = public as $$
+declare
+  uid uuid;
+begin
+  select user_id into uid from alexa_tokens where token = p_token;
+  if uid is null then
+    raise exception 'código da alexa inválido' using errcode = '28000';
+  end if;
+  return uid;
+end $$;
+
+revoke all on function public.alexa_user(text) from public, anon, authenticated;
+
+create or replace function public.alexa_add(p_token text, p_list text, p_item text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := alexa_user(p_token);
+  list_row lists;
+  item_row list_items;
+  new_list boolean := false;
+  next_position double precision;
+begin
+  if list_key(p_item) = '' or list_key(p_list) = '' then
+    raise exception 'faltou o item ou a lista' using errcode = '22023';
+  end if;
+
+  select * into list_row from lists
+  where user_id = uid and list_key(name) = list_key(p_list)
+  order by position limit 1;
+
+  if not found then
+    insert into lists (user_id, name, position)
+    values (uid, trim(p_list), coalesce((select max(position) + 1 from lists where user_id = uid), 0))
+    returning * into list_row;
+    new_list := true;
+  end if;
+
+  select coalesce(max(position) + 1, 0) into next_position from list_items where list_id = list_row.id;
+
+  select * into item_row from list_items
+  where list_id = list_row.id and list_key(text) = list_key(p_item)
+  order by done limit 1;
+
+  if found and not item_row.done then
+    return jsonb_build_object('list', list_row.name, 'item', item_row.text, 'status', 'exists', 'new_list', new_list);
+  end if;
+
+  if found then
+    update list_items set done = false, position = next_position, updated_at = now() where id = item_row.id;
+    return jsonb_build_object('list', list_row.name, 'item', item_row.text, 'status', 'added', 'new_list', new_list);
+  else
+    insert into list_items (user_id, list_id, text, position)
+    values (uid, list_row.id, trim(p_item), next_position);
+  end if;
+
+  return jsonb_build_object('list', list_row.name, 'item', trim(p_item), 'status', 'added', 'new_list', new_list);
+end $$;
+
+create or replace function public.alexa_read(p_token text, p_list text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  uid uuid := alexa_user(p_token);
+  list_row lists;
+begin
+  select * into list_row from lists
+  where user_id = uid and list_key(name) = list_key(p_list)
+  order by position limit 1;
+
+  if not found then
+    return jsonb_build_object(
+      'list', null,
+      'lists', (select coalesce(jsonb_agg(name order by position), '[]'::jsonb) from lists where user_id = uid));
+  end if;
+
+  return jsonb_build_object(
+    'list', list_row.name,
+    'items', (select coalesce(jsonb_agg(text order by position), '[]'::jsonb)
+              from list_items where list_id = list_row.id and not done));
+end $$;
+
+create or replace function public.alexa_remove(p_token text, p_list text, p_item text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := alexa_user(p_token);
+  list_row lists;
+  item_row list_items;
+begin
+  select * into list_row from lists
+  where user_id = uid and list_key(name) = list_key(p_list)
+  order by position limit 1;
+
+  if not found then
+    return jsonb_build_object('list', null, 'item', p_item, 'status', 'no_list');
+  end if;
+
+  select * into item_row from list_items
+  where list_id = list_row.id and not done and list_key(text) = list_key(p_item)
+  limit 1;
+
+  if not found then
+    return jsonb_build_object('list', list_row.name, 'item', p_item, 'status', 'missing');
+  end if;
+
+  update list_items set done = true, updated_at = now() where id = item_row.id;
+  return jsonb_build_object('list', list_row.name, 'item', item_row.text, 'status', 'removed');
+end $$;
+
+create or replace function public.alexa_lists(p_token text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  uid uuid := alexa_user(p_token);
+begin
+  return (
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'name', l.name,
+      'pending', (select count(*) from list_items i where i.list_id = l.id and not i.done)
+    ) order by l.position), '[]'::jsonb)
+    from lists l where l.user_id = uid);
+end $$;
+
+revoke all on function public.alexa_add(text, text, text) from public;
+revoke all on function public.alexa_read(text, text) from public;
+revoke all on function public.alexa_remove(text, text, text) from public;
+revoke all on function public.alexa_lists(text) from public;
+grant execute on function public.alexa_add(text, text, text) to anon, authenticated;
+grant execute on function public.alexa_read(text, text) to anon, authenticated;
+grant execute on function public.alexa_remove(text, text, text) to anon, authenticated;
+grant execute on function public.alexa_lists(text) to anon, authenticated;

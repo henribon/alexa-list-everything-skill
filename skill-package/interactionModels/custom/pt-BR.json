@@ -1,0 +1,1091 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "minhas listas",
+      "intents": [
+        {
+          "name": "AdicionarItemIntent",
+          "slots": [
+            {
+              "name": "item",
+              "type": "ITEM",
+              "samples": [
+                "{item}",
+                "adiciona {item}",
+                "coloca {item}"
+              ]
+            },
+            {
+              "name": "lista",
+              "type": "LISTA",
+              "samples": [
+                "{lista}",
+                "na lista {lista}",
+                "no {lista}",
+                "na {lista}",
+                "em {lista}"
+              ]
+            }
+          ],
+          "samples": [
+            "adiciona {item} na lista {lista}",
+            "adiciona {item} na lista de {lista}",
+            "adiciona {item} na lista do {lista}",
+            "adiciona {item} na lista da {lista}",
+            "adiciona {item} no {lista}",
+            "adiciona {item} na {lista}",
+            "adiciona {item} em {lista}",
+            "adiciona {item} nos {lista}",
+            "adiciona {item} nas {lista}",
+            "adiciona {item} para {lista}",
+            "adiciona {item} pra {lista}",
+            "adicionar {item} na lista {lista}",
+            "adicionar {item} na lista de {lista}",
+            "adicionar {item} na lista do {lista}",
+            "adicionar {item} na lista da {lista}",
+            "adicionar {item} no {lista}",
+            "adicionar {item} na {lista}",
+            "adicionar {item} em {lista}",
+            "adicionar {item} nos {lista}",
+            "adicionar {item} nas {lista}",
+            "adicionar {item} para {lista}",
+            "adicionar {item} pra {lista}",
+            "adicione {item} na lista {lista}",
+            "adicione {item} na lista de {lista}",
+            "adicione {item} na lista do {lista}",
+            "adicione {item} na lista da {lista}",
+            "adicione {item} no {lista}",
+            "adicione {item} na {lista}",
+            "adicione {item} em {lista}",
+            "adicione {item} nos {lista}",
+            "adicione {item} nas {lista}",
+            "adicione {item} para {lista}",
+            "adicione {item} pra {lista}",
+            "coloca {item} na lista {lista}",
+            "coloca {item} na lista de {lista}",
+            "coloca {item} na lista do {lista}",
+            "coloca {item} na lista da {lista}",
+            "coloca {item} no {lista}",
+            "coloca {item} na {lista}",
+            "coloca {item} em {lista}",
+            "coloca {item} nos {lista}",
+            "coloca {item} nas {lista}",
+            "coloca {item} para {lista}",
+            "coloca {item} pra {lista}",
+            "colocar {item} na lista {lista}",
+            "colocar {item} na lista de {lista}",
+            "colocar {item} na lista do {lista}",
+            "colocar {item} na lista da {lista}",
+            "colocar {item} no {lista}",
+            "colocar {item} na {lista}",
+            "colocar {item} em {lista}",
+            "colocar {item} nos {lista}",
+            "colocar {item} nas {lista}",
+            "colocar {item} para {lista}",
+            "colocar {item} pra {lista}",
+            "coloque {item} na lista {lista}",
+            "coloque {item} na lista de {lista}",
+            "coloque {item} na lista do {lista}",
+            "coloque {item} na lista da {lista}",
+            "coloque {item} no {lista}",
+            "coloque {item} na {lista}",
+            "coloque {item} em {lista}",
+            "coloque {item} nos {lista}",
+            "coloque {item} nas {lista}",
+            "coloque {item} para {lista}",
+            "coloque {item} pra {lista}",
+            "põe {item} na lista {lista}",
+            "põe {item} na lista de {lista}",
+            "põe {item} na lista do {lista}",
+            "põe {item} na lista da {lista}",
+            "põe {item} no {lista}",
+            "põe {item} na {lista}",
+            "põe {item} em {lista}",
+            "põe {item} nos {lista}",
+            "põe {item} nas {lista}",
+            "põe {item} para {lista}",
+            "põe {item} pra {lista}",
+            "pôr {item} na lista {lista}",
+            "pôr {item} na lista de {lista}",
+            "pôr {item} na lista do {lista}",
+            "pôr {item} na lista da {lista}",
+            "pôr {item} no {lista}",
+            "pôr {item} na {lista}",
+            "pôr {item} em {lista}",
+            "pôr {item} nos {lista}",
+            "pôr {item} nas {lista}",
+            "pôr {item} para {lista}",
+            "pôr {item} pra {lista}",
+            "bota {item} na lista {lista}",
+            "bota {item} na lista de {lista}",
+            "bota {item} na lista do {lista}",
+            "bota {item} na lista da {lista}",
+            "bota {item} no {lista}",
+            "bota {item} na {lista}",
+            "bota {item} em {lista}",
+            "bota {item} nos {lista}",
+            "bota {item} nas {lista}",
+            "bota {item} para {lista}",
+            "bota {item} pra {lista}",
+            "botar {item} na lista {lista}",
+            "botar {item} na lista de {lista}",
+            "botar {item} na lista do {lista}",
+            "botar {item} na lista da {lista}",
+            "botar {item} no {lista}",
+            "botar {item} na {lista}",
+            "botar {item} em {lista}",
+            "botar {item} nos {lista}",
+            "botar {item} nas {lista}",
+            "botar {item} para {lista}",
+            "botar {item} pra {lista}",
+            "inclui {item} na lista {lista}",
+            "inclui {item} na lista de {lista}",
+            "inclui {item} na lista do {lista}",
+            "inclui {item} na lista da {lista}",
+            "inclui {item} no {lista}",
+            "inclui {item} na {lista}",
+            "inclui {item} em {lista}",
+            "inclui {item} nos {lista}",
+            "inclui {item} nas {lista}",
+            "inclui {item} para {lista}",
+            "inclui {item} pra {lista}",
+            "incluir {item} na lista {lista}",
+            "incluir {item} na lista de {lista}",
+            "incluir {item} na lista do {lista}",
+            "incluir {item} na lista da {lista}",
+            "incluir {item} no {lista}",
+            "incluir {item} na {lista}",
+            "incluir {item} em {lista}",
+            "incluir {item} nos {lista}",
+            "incluir {item} nas {lista}",
+            "incluir {item} para {lista}",
+            "incluir {item} pra {lista}",
+            "anota {item} na lista {lista}",
+            "anota {item} na lista de {lista}",
+            "anota {item} na lista do {lista}",
+            "anota {item} na lista da {lista}",
+            "anota {item} no {lista}",
+            "anota {item} na {lista}",
+            "anota {item} em {lista}",
+            "anota {item} nos {lista}",
+            "anota {item} nas {lista}",
+            "anota {item} para {lista}",
+            "anota {item} pra {lista}",
+            "anotar {item} na lista {lista}",
+            "anotar {item} na lista de {lista}",
+            "anotar {item} na lista do {lista}",
+            "anotar {item} na lista da {lista}",
+            "anotar {item} no {lista}",
+            "anotar {item} na {lista}",
+            "anotar {item} em {lista}",
+            "anotar {item} nos {lista}",
+            "anotar {item} nas {lista}",
+            "anotar {item} para {lista}",
+            "anotar {item} pra {lista}",
+            "acrescenta {item} na lista {lista}",
+            "acrescenta {item} na lista de {lista}",
+            "acrescenta {item} na lista do {lista}",
+            "acrescenta {item} na lista da {lista}",
+            "acrescenta {item} no {lista}",
+            "acrescenta {item} na {lista}",
+            "acrescenta {item} em {lista}",
+            "acrescenta {item} nos {lista}",
+            "acrescenta {item} nas {lista}",
+            "acrescenta {item} para {lista}",
+            "acrescenta {item} pra {lista}",
+            "acrescentar {item} na lista {lista}",
+            "acrescentar {item} na lista de {lista}",
+            "acrescentar {item} na lista do {lista}",
+            "acrescentar {item} na lista da {lista}",
+            "acrescentar {item} no {lista}",
+            "acrescentar {item} na {lista}",
+            "acrescentar {item} em {lista}",
+            "acrescentar {item} nos {lista}",
+            "acrescentar {item} nas {lista}",
+            "acrescentar {item} para {lista}",
+            "acrescentar {item} pra {lista}",
+            "adiciona {item}",
+            "adiciona na lista {lista} {item}",
+            "coloca {item}",
+            "coloca na lista {lista} {item}",
+            "põe {item}",
+            "põe na lista {lista} {item}",
+            "bota {item}",
+            "bota na lista {lista} {item}",
+            "adicionar {item}",
+            "adicionar na lista {lista} {item}",
+            "colocar {item}",
+            "colocar na lista {lista} {item}",
+            "anota {item}",
+            "anota na lista {lista} {item}",
+            "{item} na lista {lista}",
+            "{item} na lista de {lista}",
+            "que eu preciso comprar {item}",
+            "preciso comprar {item}",
+            "me lembra de comprar {item}"
+          ]
+        },
+        {
+          "name": "LerListaIntent",
+          "slots": [
+            {
+              "name": "lista",
+              "type": "LISTA",
+              "samples": [
+                "{lista}",
+                "a lista {lista}",
+                "o {lista}",
+                "a {lista}"
+              ]
+            }
+          ],
+          "samples": [
+            "o que tem na lista {lista}",
+            "o que tem na lista de {lista}",
+            "o que tem na lista do {lista}",
+            "o que tem na lista da {lista}",
+            "o que tem no {lista}",
+            "o que tem na {lista}",
+            "o que tem em {lista}",
+            "o que tem nos {lista}",
+            "o que tem nas {lista}",
+            "o que que tem na lista {lista}",
+            "o que que tem na lista de {lista}",
+            "o que que tem na lista do {lista}",
+            "o que que tem na lista da {lista}",
+            "o que que tem no {lista}",
+            "o que que tem na {lista}",
+            "o que que tem em {lista}",
+            "o que que tem nos {lista}",
+            "o que que tem nas {lista}",
+            "o que está na lista {lista}",
+            "o que está na lista de {lista}",
+            "o que está na lista do {lista}",
+            "o que está na lista da {lista}",
+            "o que está no {lista}",
+            "o que está na {lista}",
+            "o que está em {lista}",
+            "o que está nos {lista}",
+            "o que está nas {lista}",
+            "o que tá na lista {lista}",
+            "o que tá na lista de {lista}",
+            "o que tá na lista do {lista}",
+            "o que tá na lista da {lista}",
+            "o que tá no {lista}",
+            "o que tá na {lista}",
+            "o que tá em {lista}",
+            "o que tá nos {lista}",
+            "o que tá nas {lista}",
+            "quais itens tem na lista {lista}",
+            "quais itens tem na lista de {lista}",
+            "quais itens tem na lista do {lista}",
+            "quais itens tem na lista da {lista}",
+            "quais itens tem no {lista}",
+            "quais itens tem na {lista}",
+            "quais itens tem em {lista}",
+            "quais itens tem nos {lista}",
+            "quais itens tem nas {lista}",
+            "quais são os itens na lista {lista}",
+            "quais são os itens na lista de {lista}",
+            "quais são os itens na lista do {lista}",
+            "quais são os itens na lista da {lista}",
+            "quais são os itens no {lista}",
+            "quais são os itens na {lista}",
+            "quais são os itens em {lista}",
+            "quais são os itens nos {lista}",
+            "quais são os itens nas {lista}",
+            "lê na lista {lista}",
+            "lê na lista de {lista}",
+            "lê na lista do {lista}",
+            "lê na lista da {lista}",
+            "lê no {lista}",
+            "lê na {lista}",
+            "lê em {lista}",
+            "lê nos {lista}",
+            "lê nas {lista}",
+            "ler na lista {lista}",
+            "ler na lista de {lista}",
+            "ler na lista do {lista}",
+            "ler na lista da {lista}",
+            "ler no {lista}",
+            "ler na {lista}",
+            "ler em {lista}",
+            "ler nos {lista}",
+            "ler nas {lista}",
+            "leia na lista {lista}",
+            "leia na lista de {lista}",
+            "leia na lista do {lista}",
+            "leia na lista da {lista}",
+            "leia no {lista}",
+            "leia na {lista}",
+            "leia em {lista}",
+            "leia nos {lista}",
+            "leia nas {lista}",
+            "fala na lista {lista}",
+            "fala na lista de {lista}",
+            "fala na lista do {lista}",
+            "fala na lista da {lista}",
+            "fala no {lista}",
+            "fala na {lista}",
+            "fala em {lista}",
+            "fala nos {lista}",
+            "fala nas {lista}",
+            "me fala na lista {lista}",
+            "me fala na lista de {lista}",
+            "me fala na lista do {lista}",
+            "me fala na lista da {lista}",
+            "me fala no {lista}",
+            "me fala na {lista}",
+            "me fala em {lista}",
+            "me fala nos {lista}",
+            "me fala nas {lista}",
+            "me diz na lista {lista}",
+            "me diz na lista de {lista}",
+            "me diz na lista do {lista}",
+            "me diz na lista da {lista}",
+            "me diz no {lista}",
+            "me diz na {lista}",
+            "me diz em {lista}",
+            "me diz nos {lista}",
+            "me diz nas {lista}",
+            "diz na lista {lista}",
+            "diz na lista de {lista}",
+            "diz na lista do {lista}",
+            "diz na lista da {lista}",
+            "diz no {lista}",
+            "diz na {lista}",
+            "diz em {lista}",
+            "diz nos {lista}",
+            "diz nas {lista}",
+            "lê a lista {lista}",
+            "lê a lista de {lista}",
+            "lê a lista do {lista}",
+            "lê a lista da {lista}",
+            "lê o {lista}",
+            "lê a {lista}",
+            "lê os {lista}",
+            "lê as {lista}",
+            "ler a lista {lista}",
+            "ler a lista de {lista}",
+            "ler a lista do {lista}",
+            "ler a lista da {lista}",
+            "ler o {lista}",
+            "ler a {lista}",
+            "ler os {lista}",
+            "ler as {lista}",
+            "leia a lista {lista}",
+            "leia a lista de {lista}",
+            "leia a lista do {lista}",
+            "leia a lista da {lista}",
+            "leia o {lista}",
+            "leia a {lista}",
+            "leia os {lista}",
+            "leia as {lista}",
+            "fala a lista {lista}",
+            "fala a lista de {lista}",
+            "fala a lista do {lista}",
+            "fala a lista da {lista}",
+            "fala o {lista}",
+            "fala a {lista}",
+            "fala os {lista}",
+            "fala as {lista}",
+            "me fala a lista {lista}",
+            "me fala a lista de {lista}",
+            "me fala a lista do {lista}",
+            "me fala a lista da {lista}",
+            "me fala o {lista}",
+            "me fala a {lista}",
+            "me fala os {lista}",
+            "me fala as {lista}",
+            "abre a lista {lista}",
+            "abre a lista de {lista}",
+            "abre a lista do {lista}",
+            "abre a lista da {lista}",
+            "abre o {lista}",
+            "abre a {lista}",
+            "abre os {lista}",
+            "abre as {lista}",
+            "abrir a lista {lista}",
+            "abrir a lista de {lista}",
+            "abrir a lista do {lista}",
+            "abrir a lista da {lista}",
+            "abrir o {lista}",
+            "abrir a {lista}",
+            "abrir os {lista}",
+            "abrir as {lista}",
+            "mostra a lista {lista}",
+            "mostra a lista de {lista}",
+            "mostra a lista do {lista}",
+            "mostra a lista da {lista}",
+            "mostra o {lista}",
+            "mostra a {lista}",
+            "mostra os {lista}",
+            "mostra as {lista}"
+          ]
+        },
+        {
+          "name": "TirarItemIntent",
+          "slots": [
+            {
+              "name": "item",
+              "type": "ITEM",
+              "samples": [
+                "{item}"
+              ]
+            },
+            {
+              "name": "lista",
+              "type": "LISTA",
+              "samples": [
+                "{lista}",
+                "da lista {lista}",
+                "do {lista}",
+                "da {lista}"
+              ]
+            }
+          ],
+          "samples": [
+            "tira {item} da lista {lista}",
+            "tira {item} da lista de {lista}",
+            "tira {item} da lista do {lista}",
+            "tira {item} da lista da {lista}",
+            "tira {item} do {lista}",
+            "tira {item} da {lista}",
+            "tira {item} de {lista}",
+            "tira {item} dos {lista}",
+            "tira {item} das {lista}",
+            "tira {item}",
+            "tirar {item} da lista {lista}",
+            "tirar {item} da lista de {lista}",
+            "tirar {item} da lista do {lista}",
+            "tirar {item} da lista da {lista}",
+            "tirar {item} do {lista}",
+            "tirar {item} da {lista}",
+            "tirar {item} de {lista}",
+            "tirar {item} dos {lista}",
+            "tirar {item} das {lista}",
+            "tirar {item}",
+            "tire {item} da lista {lista}",
+            "tire {item} da lista de {lista}",
+            "tire {item} da lista do {lista}",
+            "tire {item} da lista da {lista}",
+            "tire {item} do {lista}",
+            "tire {item} da {lista}",
+            "tire {item} de {lista}",
+            "tire {item} dos {lista}",
+            "tire {item} das {lista}",
+            "tire {item}",
+            "remove {item} da lista {lista}",
+            "remove {item} da lista de {lista}",
+            "remove {item} da lista do {lista}",
+            "remove {item} da lista da {lista}",
+            "remove {item} do {lista}",
+            "remove {item} da {lista}",
+            "remove {item} de {lista}",
+            "remove {item} dos {lista}",
+            "remove {item} das {lista}",
+            "remove {item}",
+            "remover {item} da lista {lista}",
+            "remover {item} da lista de {lista}",
+            "remover {item} da lista do {lista}",
+            "remover {item} da lista da {lista}",
+            "remover {item} do {lista}",
+            "remover {item} da {lista}",
+            "remover {item} de {lista}",
+            "remover {item} dos {lista}",
+            "remover {item} das {lista}",
+            "remover {item}",
+            "remova {item} da lista {lista}",
+            "remova {item} da lista de {lista}",
+            "remova {item} da lista do {lista}",
+            "remova {item} da lista da {lista}",
+            "remova {item} do {lista}",
+            "remova {item} da {lista}",
+            "remova {item} de {lista}",
+            "remova {item} dos {lista}",
+            "remova {item} das {lista}",
+            "remova {item}",
+            "apaga {item} da lista {lista}",
+            "apaga {item} da lista de {lista}",
+            "apaga {item} da lista do {lista}",
+            "apaga {item} da lista da {lista}",
+            "apaga {item} do {lista}",
+            "apaga {item} da {lista}",
+            "apaga {item} de {lista}",
+            "apaga {item} dos {lista}",
+            "apaga {item} das {lista}",
+            "apaga {item}",
+            "apagar {item} da lista {lista}",
+            "apagar {item} da lista de {lista}",
+            "apagar {item} da lista do {lista}",
+            "apagar {item} da lista da {lista}",
+            "apagar {item} do {lista}",
+            "apagar {item} da {lista}",
+            "apagar {item} de {lista}",
+            "apagar {item} dos {lista}",
+            "apagar {item} das {lista}",
+            "apagar {item}",
+            "apague {item} da lista {lista}",
+            "apague {item} da lista de {lista}",
+            "apague {item} da lista do {lista}",
+            "apague {item} da lista da {lista}",
+            "apague {item} do {lista}",
+            "apague {item} da {lista}",
+            "apague {item} de {lista}",
+            "apague {item} dos {lista}",
+            "apague {item} das {lista}",
+            "apague {item}",
+            "risca {item} da lista {lista}",
+            "risca {item} da lista de {lista}",
+            "risca {item} da lista do {lista}",
+            "risca {item} da lista da {lista}",
+            "risca {item} do {lista}",
+            "risca {item} da {lista}",
+            "risca {item} de {lista}",
+            "risca {item} dos {lista}",
+            "risca {item} das {lista}",
+            "risca {item}",
+            "riscar {item} da lista {lista}",
+            "riscar {item} da lista de {lista}",
+            "riscar {item} da lista do {lista}",
+            "riscar {item} da lista da {lista}",
+            "riscar {item} do {lista}",
+            "riscar {item} da {lista}",
+            "riscar {item} de {lista}",
+            "riscar {item} dos {lista}",
+            "riscar {item} das {lista}",
+            "riscar {item}",
+            "marca {item} da lista {lista}",
+            "marca {item} da lista de {lista}",
+            "marca {item} da lista do {lista}",
+            "marca {item} da lista da {lista}",
+            "marca {item} do {lista}",
+            "marca {item} da {lista}",
+            "marca {item} de {lista}",
+            "marca {item} dos {lista}",
+            "marca {item} das {lista}",
+            "marca {item}",
+            "exclui {item} da lista {lista}",
+            "exclui {item} da lista de {lista}",
+            "exclui {item} da lista do {lista}",
+            "exclui {item} da lista da {lista}",
+            "exclui {item} do {lista}",
+            "exclui {item} da {lista}",
+            "exclui {item} de {lista}",
+            "exclui {item} dos {lista}",
+            "exclui {item} das {lista}",
+            "exclui {item}",
+            "excluir {item} da lista {lista}",
+            "excluir {item} da lista de {lista}",
+            "excluir {item} da lista do {lista}",
+            "excluir {item} da lista da {lista}",
+            "excluir {item} do {lista}",
+            "excluir {item} da {lista}",
+            "excluir {item} de {lista}",
+            "excluir {item} dos {lista}",
+            "excluir {item} das {lista}",
+            "excluir {item}",
+            "já comprei {item}",
+            "comprei {item}"
+          ]
+        },
+        {
+          "name": "QuaisListasIntent",
+          "slots": [],
+          "samples": [
+            "quais listas eu tenho",
+            "quais são as minhas listas",
+            "quais são minhas listas",
+            "quais listas tem",
+            "que listas eu tenho",
+            "lista as listas",
+            "me fala as listas",
+            "quais as listas"
+          ]
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": [
+            "tchau",
+            "só isso",
+            "nada",
+            "não",
+            "obrigado"
+          ]
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        }
+      ],
+      "types": [
+        {
+          "name": "ITEM",
+          "values": [
+            {
+              "name": {
+                "value": "leite"
+              }
+            },
+            {
+              "name": {
+                "value": "pão"
+              }
+            },
+            {
+              "name": {
+                "value": "ovos"
+              }
+            },
+            {
+              "name": {
+                "value": "arroz"
+              }
+            },
+            {
+              "name": {
+                "value": "feijão"
+              }
+            },
+            {
+              "name": {
+                "value": "café"
+              }
+            },
+            {
+              "name": {
+                "value": "açúcar"
+              }
+            },
+            {
+              "name": {
+                "value": "manteiga"
+              }
+            },
+            {
+              "name": {
+                "value": "queijo"
+              }
+            },
+            {
+              "name": {
+                "value": "presunto"
+              }
+            },
+            {
+              "name": {
+                "value": "banana"
+              }
+            },
+            {
+              "name": {
+                "value": "maçã"
+              }
+            },
+            {
+              "name": {
+                "value": "tomate"
+              }
+            },
+            {
+              "name": {
+                "value": "cebola"
+              }
+            },
+            {
+              "name": {
+                "value": "alho"
+              }
+            },
+            {
+              "name": {
+                "value": "batata"
+              }
+            },
+            {
+              "name": {
+                "value": "frango"
+              }
+            },
+            {
+              "name": {
+                "value": "carne moída"
+              }
+            },
+            {
+              "name": {
+                "value": "papel higiênico"
+              }
+            },
+            {
+              "name": {
+                "value": "sabão em pó"
+              }
+            },
+            {
+              "name": {
+                "value": "detergente"
+              }
+            },
+            {
+              "name": {
+                "value": "pasta de dente"
+              }
+            },
+            {
+              "name": {
+                "value": "shampoo"
+              }
+            },
+            {
+              "name": {
+                "value": "água"
+              }
+            },
+            {
+              "name": {
+                "value": "cerveja"
+              }
+            },
+            {
+              "name": {
+                "value": "vinho"
+              }
+            },
+            {
+              "name": {
+                "value": "iogurte"
+              }
+            },
+            {
+              "name": {
+                "value": "biscoito"
+              }
+            },
+            {
+              "name": {
+                "value": "macarrão"
+              }
+            },
+            {
+              "name": {
+                "value": "molho de tomate"
+              }
+            },
+            {
+              "name": {
+                "value": "azeite"
+              }
+            },
+            {
+              "name": {
+                "value": "sal"
+              }
+            },
+            {
+              "name": {
+                "value": "farinha"
+              }
+            },
+            {
+              "name": {
+                "value": "pão de forma"
+              }
+            },
+            {
+              "name": {
+                "value": "remédio para dor de cabeça"
+              }
+            },
+            {
+              "name": {
+                "value": "protetor solar"
+              }
+            },
+            {
+              "name": {
+                "value": "aniversário da maria"
+              }
+            },
+            {
+              "name": {
+                "value": "show do sábado"
+              }
+            },
+            {
+              "name": {
+                "value": "reunião de condomínio"
+              }
+            },
+            {
+              "name": {
+                "value": "jantar com os amigos"
+              }
+            },
+            {
+              "name": {
+                "value": "consertar a torneira"
+              }
+            },
+            {
+              "name": {
+                "value": "ligar para o dentista"
+              }
+            },
+            {
+              "name": {
+                "value": "pagar a conta de luz"
+              }
+            },
+            {
+              "name": {
+                "value": "comprar presente"
+              }
+            },
+            {
+              "name": {
+                "value": "filme novo"
+              }
+            },
+            {
+              "name": {
+                "value": "livro de receitas"
+              }
+            }
+          ]
+        },
+        {
+          "name": "LISTA",
+          "values": [
+            {
+              "name": {
+                "value": "mercado"
+              }
+            },
+            {
+              "name": {
+                "value": "supermercado"
+              }
+            },
+            {
+              "name": {
+                "value": "feira"
+              }
+            },
+            {
+              "name": {
+                "value": "farmácia"
+              }
+            },
+            {
+              "name": {
+                "value": "eventos"
+              }
+            },
+            {
+              "name": {
+                "value": "compras"
+              }
+            },
+            {
+              "name": {
+                "value": "tarefas"
+              }
+            },
+            {
+              "name": {
+                "value": "casa"
+              }
+            },
+            {
+              "name": {
+                "value": "filmes"
+              }
+            },
+            {
+              "name": {
+                "value": "séries"
+              }
+            },
+            {
+              "name": {
+                "value": "livros"
+              }
+            },
+            {
+              "name": {
+                "value": "presentes"
+              }
+            },
+            {
+              "name": {
+                "value": "viagem"
+              }
+            },
+            {
+              "name": {
+                "value": "trabalho"
+              }
+            },
+            {
+              "name": {
+                "value": "ideias"
+              }
+            },
+            {
+              "name": {
+                "value": "restaurantes"
+              }
+            },
+            {
+              "name": {
+                "value": "padaria"
+              }
+            },
+            {
+              "name": {
+                "value": "açougue"
+              }
+            },
+            {
+              "name": {
+                "value": "pet shop"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "dialog": {
+      "intents": [
+        {
+          "name": "AdicionarItemIntent",
+          "confirmationRequired": false,
+          "prompts": {},
+          "slots": [
+            {
+              "name": "item",
+              "type": "ITEM",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.Slot.Adicionar.item"
+              }
+            },
+            {
+              "name": "lista",
+              "type": "LISTA",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.Slot.Adicionar.lista"
+              }
+            }
+          ]
+        },
+        {
+          "name": "LerListaIntent",
+          "confirmationRequired": false,
+          "prompts": {},
+          "slots": [
+            {
+              "name": "lista",
+              "type": "LISTA",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.Slot.Ler.lista"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TirarItemIntent",
+          "confirmationRequired": false,
+          "prompts": {},
+          "slots": [
+            {
+              "name": "item",
+              "type": "ITEM",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.Slot.Tirar.item"
+              }
+            },
+            {
+              "name": "lista",
+              "type": "LISTA",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.Slot.Tirar.lista"
+              }
+            }
+          ]
+        }
+      ],
+      "delegationStrategy": "ALWAYS"
+    },
+    "prompts": [
+      {
+        "id": "Elicit.Slot.Adicionar.item",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "O que você quer adicionar?"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.Slot.Adicionar.lista",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "Em qual lista eu coloco {item}?"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.Slot.Ler.lista",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "Qual lista?"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.Slot.Tirar.item",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "O que você quer tirar?"
+          }
+        ]
+      },
+      {
+        "id": "Elicit.Slot.Tirar.lista",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "De qual lista eu tiro {item}?"
+          }
+        ]
+      }
+    ]
+  },
+  "version": "1"
+}
