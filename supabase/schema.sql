@@ -21,6 +21,8 @@ create table if not exists public.list_items (
   updated_at timestamptz not null default now()
 );
 
+alter table public.lists add column if not exists icon text;
+
 create index if not exists lists_user_idx on public.lists (user_id);
 create index if not exists list_items_list_idx on public.list_items (list_id);
 
@@ -80,6 +82,43 @@ end $$;
 
 revoke all on function public.alexa_user(text) from public, anon, authenticated;
 
+create extension if not exists fuzzystrmatch with schema extensions;
+
+-- Acha a lista pelo nome falado, mesmo que a Alexa tenha ouvido um pouco diferente:
+-- 1. nome igual ("mercados" = "Mercado");
+-- 2. um nome dentro do outro ("lista do mercado da semana" acha "Mercado");
+-- 3. nome parecido ("mercada" acha "Mercado").
+create or replace function public.alexa_find_list(p_user uuid, p_name text) returns public.lists
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare
+  spoken text := list_key(p_name);
+  found_list lists;
+begin
+  if spoken = '' then
+    return null;
+  end if;
+
+  select * into found_list from lists
+  where user_id = p_user and list_key(name) = spoken
+  order by position limit 1;
+  if found then return found_list; end if;
+
+  select * into found_list from lists
+  where user_id = p_user and list_key(name) <> ''
+    and (position(' ' || list_key(name) || ' ' in ' ' || spoken || ' ') > 0
+      or position(' ' || spoken || ' ' in ' ' || list_key(name) || ' ') > 0)
+  order by length(name) desc, position limit 1;
+  if found then return found_list; end if;
+
+  select * into found_list from lists
+  where user_id = p_user and list_key(name) <> ''
+    and levenshtein(list_key(name), spoken) <= greatest(1, length(spoken) / 4)
+  order by levenshtein(list_key(name), spoken), position limit 1;
+  return found_list;
+end $$;
+
+revoke all on function public.alexa_find_list(uuid, text) from public, anon, authenticated;
+
 create or replace function public.alexa_add(p_token text, p_list text, p_item text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
@@ -93,13 +132,16 @@ begin
     raise exception 'faltou o item ou a lista' using errcode = '22023';
   end if;
 
-  select * into list_row from lists
-  where user_id = uid and list_key(name) = list_key(p_list)
-  order by position limit 1;
+  list_row := alexa_find_list(uid, p_list);
 
-  if not found then
-    insert into lists (user_id, name, position)
-    values (uid, trim(p_list), coalesce((select max(position) + 1 from lists where user_id = uid), 0))
+  if list_row.id is null then
+    insert into lists (user_id, name, color, position)
+    values (
+      uid,
+      trim(p_list),
+      (array['greenery', 'serenity', 'peach-fuzz', 'very-peri', 'mimosa', 'living-coral', 'turquoise', 'radiant-orchid'])
+        [(select count(*) from lists where user_id = uid) % 8 + 1],
+      coalesce((select max(position) + 1 from lists where user_id = uid), 0))
     returning * into list_row;
     new_list := true;
   end if;
@@ -131,11 +173,9 @@ declare
   uid uuid := alexa_user(p_token);
   list_row lists;
 begin
-  select * into list_row from lists
-  where user_id = uid and list_key(name) = list_key(p_list)
-  order by position limit 1;
+  list_row := alexa_find_list(uid, p_list);
 
-  if not found then
+  if list_row.id is null then
     return jsonb_build_object(
       'list', null,
       'lists', (select coalesce(jsonb_agg(name order by position), '[]'::jsonb) from lists where user_id = uid));
@@ -154,11 +194,9 @@ declare
   list_row lists;
   item_row list_items;
 begin
-  select * into list_row from lists
-  where user_id = uid and list_key(name) = list_key(p_list)
-  order by position limit 1;
+  list_row := alexa_find_list(uid, p_list);
 
-  if not found then
+  if list_row.id is null then
     return jsonb_build_object('list', null, 'item', p_item, 'status', 'no_list');
   end if;
 

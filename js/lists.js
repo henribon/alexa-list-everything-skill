@@ -1,5 +1,6 @@
 const LISTS = 'lists';
 const ITEMS = 'list_items';
+export const STARTER_COLORS = ['greenery', 'serenity', 'peach-fuzz', 'very-peri', 'mimosa', 'living-coral', 'turquoise', 'radiant-orchid'];
 
 export const keyOf = text =>
   text.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').replace(/s+$/, '');
@@ -59,11 +60,16 @@ export class Lists {
   }
 
   addList(name = '') {
-    const list = { id: crypto.randomUUID(), name: name.trim(), color: null, position: nextPosition(this.#lists) };
+    const list = { id: crypto.randomUUID(), name: name.trim(), color: this.#nextColor(), icon: null, position: nextPosition(this.#lists) };
     this.#lists = [...this.#lists, list];
     this.#emit();
     this.#save(() => this.#store.insert(LISTS, list));
     return list;
+  }
+
+  #nextColor() {
+    const used = new Set(this.#lists.map(list => list.color));
+    return STARTER_COLORS.find(color => !used.has(color)) ?? STARTER_COLORS[this.#lists.length % STARTER_COLORS.length];
   }
 
   updateList(id, patch) {

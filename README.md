@@ -17,17 +17,22 @@ Listas simples (mercado, eventos, o que você quiser) que você controla pelo ap
 | "Alexa, pergunta para minhas listas quais listas eu tenho" | lê as listas e quantos itens cada uma tem |
 | "Alexa, abre minhas listas" | abre uma conversa: dá para pedir várias coisas seguidas |
 
-- Se a lista não existir, a Alexa **cria** e avisa ("Criei a lista Eventos").
-- Maiúsculas, acentos e plural não importam: *mercado*, *Mercados* e *mércado* são a mesma lista.
+- A Alexa acha a lista **pelo nome da categoria** que você deu no app:
+  - maiúsculas, acentos e plural não importam (*mercado*, *Mercados* e *mércado* são a mesma lista);
+  - frases mais longas funcionam ("na lista do mercado da semana" acha *Mercado*);
+  - se ela ouvir um pouco errado ("mercada"), ainda acha *Mercado*;
+  - quando você abre a conversa ("Alexa, abre minhas listas"), a skill ensina para a Alexa os nomes de todas as suas listas, e ela passa a reconhecer melhor até nomes incomuns.
+- Só se não achar nada parecido a Alexa **cria** a lista e avisa ("Criei a lista Eventos").
 - Pedir um item que já está na lista não duplica. Pedir um item que estava em **feitos** traz ele de volta.
 
 ## Como usar o app
 
-- **+ lista** cria uma lista. Toque numa lista para abrir.
-- Digite no campo **adicionar item** e aperte Enter. Vírgula separa vários itens de uma vez (`pão, ovos, café`).
+- A página inicial mostra cada lista como um bloco na cor dela, com ícone, quantos itens faltam e os primeiros itens.
+- **+ lista** cria uma lista: escreva o nome e aperte Enter, e já dá para digitar o primeiro item.
+- Dentro da lista, o **+** embaixo abre uma linha nova pronta para digitar. Enter salva e abre a próxima; Esc ou tocar fora fecha. Uma lista vazia já abre com a linha pronta. Vírgula separa vários itens de uma vez (`pão, ovos, café`).
 - O círculo marca o item como feito; ele vai para **feitos**. **limpar** apaga os feitos.
 - Toque no texto de um item para editar. Apagar todo o texto apaga o item.
-- **⋯** ao lado do nome: cor da lista e **apagar lista**.
+- **⋯** ao lado do nome: ícone, cor e **apagar lista**. Toda lista nova ganha uma cor, e o ícone é escolhido pelo nome (carrinho para *Mercado*, ingresso para *Eventos*, remédio para *Farmácia*…) até você escolher outro.
 - O app se atualiza sozinho (a cada 15 segundos e sempre que você volta para ele), então o que você pede para a Alexa aparece logo.
 - O botão do **microfone** mostra as frases e o **código da skill**.
 
@@ -77,6 +82,7 @@ css/app.css                     estilos (mesmas cores e fontes do jardim)
 js/main.js                      inicialização, rotas e atualização automática
 js/lists.js                     modelo das listas e itens
 js/views.js                     telas: listas, itens e painel da Alexa
+js/icons.js                     ícones (Lucide) e o palpite de ícone pelo nome
 js/palette.js                   cores das listas
 js/auth.js                      login no Supabase
 js/stores/supabase-store.js     armazenamento no Supabase
@@ -88,6 +94,13 @@ lambda/config.js                endereço do Supabase e código da skill
 ```
 
 Como a skill fala com o banco: ela chama as funções `alexa_add`, `alexa_read`, `alexa_remove` e `alexa_lists` do Supabase passando o código da skill. As funções descobrem de quem é o código e só mexem nas listas dessa pessoa. Sem um código válido, nada acontece.
+
+## Atualizando uma instalação antiga
+
+Se você já tinha configurado antes:
+
+1. Rode o `supabase/schema.sql` de novo no SQL Editor (ele adiciona o ícone das listas e o reconhecimento de nomes parecidos, sem apagar nada).
+2. Na aba **Code** da skill, troque o `index.js` pelo novo [`lambda/index.js`](lambda/index.js) e clique em **Deploy**. O `config.js` com o seu código continua igual.
 
 ## Rodar localmente
 

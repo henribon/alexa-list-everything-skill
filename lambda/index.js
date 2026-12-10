@@ -10,7 +10,8 @@ exports.handler = async event => {
   const conversation = event.session && event.session.new === false;
   try {
     if (request.type === 'LaunchRequest') {
-      return reply('Oi! O que vamos anotar? Por exemplo: adiciona leite no mercado.', HELP);
+      const response = reply('Oi! O que vamos anotar? Por exemplo: adiciona leite no mercado.', HELP);
+      return withListNames(response);
     }
     if (request.type === 'SessionEndedRequest') return { version: '1.0', response: {} };
     if (request.type === 'IntentRequest') {
@@ -90,9 +91,36 @@ function notFound(list, lists = []) {
   return `Não achei a lista ${list}. Suas listas são: ${joinPt(lists)}.`;
 }
 
+// Usa o nome da lista que a Alexa reconheceu (das listas ensinadas na abertura), senão o que ela ouviu.
 function slot(intent, name) {
-  const value = intent.slots && intent.slots[name] && intent.slots[name].value;
-  return value ? value.trim() : '';
+  const found = intent.slots && intent.slots[name];
+  if (!found) return '';
+  const authorities = (found.resolutions && found.resolutions.resolutionsPerAuthority) || [];
+  const dynamic = authorities.find(authority => authority.authority.includes('.dynamic.') && authority.status.code === 'ER_SUCCESS_MATCH');
+  if (dynamic) return dynamic.values[0].value.name;
+  return (found.value || '').trim();
+}
+
+// Ensina para a Alexa os nomes das listas, para ela reconhecer melhor durante a conversa.
+async function withListNames(response) {
+  try {
+    const lists = await rpc('alexa_lists', {});
+    if (!lists.length) return response;
+    response.response.directives = [{
+      type: 'Dialog.UpdateDynamicEntities',
+      updateBehavior: 'REPLACE',
+      types: [{
+        name: 'LISTA',
+        values: lists.map((entry, index) => ({
+          id: `lista_${index}`,
+          name: { value: entry.name, synonyms: [`lista ${entry.name}`, `lista de ${entry.name}`] }
+        }))
+      }]
+    }];
+  } catch (error) {
+    console.error(error);
+  }
+  return response;
 }
 
 // "a lista do mercado" -> "mercado"

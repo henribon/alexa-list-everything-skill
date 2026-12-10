@@ -1,5 +1,6 @@
 import { h, autosize } from './dom.js';
 import { PALETTE, colorHex, readableTextOn } from './palette.js';
+import { ICONS, iconSvg, guessIcon } from './icons.js';
 
 const UNTITLED = 'sem nome';
 const PREVIEW_COUNT = 4;
@@ -19,24 +20,29 @@ function paint(el, colorId) {
 
 export function renderHome(root, model, { open, create }) {
   const lists = model.all;
-  const rows = lists.map(list => {
+  const tiles = lists.map(list => {
     const pending = model.pending(list.id);
     const name = list.name || UNTITLED;
     const note = pending.slice(0, PREVIEW_COUNT).map(item => item.text).join(' · ');
-    return h('button', { class: 'row', onclick: () => open(list.id) },
-      paint(h('span', { class: 'mark' }, name.trim()[0]?.toUpperCase() ?? ''), list.color),
-      h('span', { class: 'row-body' },
-        h('span', { class: `row-title${list.name ? '' : ' untitled'}` }, name),
-        h('span', { class: 'row-note' }, note || 'vazia')),
-      pending.length ? h('span', { class: 'count' }, String(pending.length)) : null,
-      h('span', { class: 'chevron', 'aria-hidden': 'true' }, '›'));
+    return paint(h('button', { class: 'tile', onclick: () => open(list.id) },
+      h('span', { class: 'tile-top' },
+        badge(list, 20),
+        pending.length ? h('span', { class: 'count' }, String(pending.length)) : null),
+      h('span', { class: `tile-name${list.name ? '' : ' untitled'}` }, name),
+      h('span', { class: 'tile-note' }, note || 'vazia')), list.color);
   });
 
   root.replaceChildren(h('div', { class: 'page-inner' },
-    lists.length
-      ? h('div', { class: 'rows' }, rows)
-      : h('p', { class: 'empty' }, 'nenhuma lista ainda.', h('br'), 'crie uma em + lista ou peça para a alexa.'),
-    h('button', { class: 'row new', onclick: create }, '+ nova lista')));
+    lists.length ? null : h('p', { class: 'empty' }, 'nenhuma lista ainda.', h('br'), 'crie uma aqui ou peça para a alexa.'),
+    h('div', { class: 'tiles' }, tiles, h('button', { class: 'tile new', onclick: create }, '+ nova lista'))));
+}
+
+function badge(list, size) {
+  const icon = list.icon ?? guessIcon(list.name);
+  const el = h('span', { class: 'badge' });
+  if (icon) el.innerHTML = iconSvg(icon, size);
+  else el.textContent = list.name.trim()[0]?.toUpperCase() ?? '';
+  return el;
 }
 
 export class ListPage {
@@ -45,6 +51,7 @@ export class ListPage {
   #onRemoved;
   #id = null;
   #els = null;
+  #picking = false;
 
   constructor(root, model, { onRemoved }) {
     this.#root = root;
@@ -58,45 +65,48 @@ export class ListPage {
 
   mount(id, { focusTitle = false } = {}) {
     this.#id = id;
+    this.#picking = false;
     const title = h('textarea', {
       class: 'title', rows: 1, placeholder: 'nome da lista', spellcheck: false,
       oninput: () => autosize(title),
-      onkeydown: event => { if (event.key === 'Enter') { event.preventDefault(); adder.focus(); } },
+      onkeydown: event => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        this.#startDraft();
+      },
       onchange: () => this.#model.updateList(id, { name: title.value.trim() })
     });
-    const adder = h('input', { class: 'adder-input', placeholder: 'adicionar item', enterkeyhint: 'done', autocomplete: 'off' });
-    const form = h('form', {
-      class: 'adder',
-      onsubmit: event => {
-        event.preventDefault();
-        if (!adder.value.trim()) return;
-        this.#model.addItems(id, adder.value);
-        adder.value = '';
-        adder.focus();
-      }
-    }, adder, h('button', { class: 'adder-go', type: 'submit', 'aria-label': 'Adicionar' }, '+'));
-    const swatches = h('div', { class: 'swatches' });
+    const look = h('div', { class: 'look' });
     const settings = h('div', { class: 'settings', hidden: true },
-      swatches,
+      look,
       h('button', { class: 'danger', onclick: () => this.#confirmRemove() }, 'apagar lista'));
     const toggle = h('button', {
-      class: 'icon-btn more', 'aria-label': 'Cor e opções', title: 'cor e opções',
-      onclick: () => { settings.hidden = !settings.hidden; toggle.classList.toggle('on', !settings.hidden); }
+      class: 'icon-btn more', 'aria-label': 'Ícone, cor e opções', title: 'ícone, cor e opções',
+      onclick: () => {
+        settings.hidden = !settings.hidden;
+        toggle.classList.toggle('on', !settings.hidden);
+        this.#picking = false;
+        this.#renderLook();
+      }
     }, '⋯');
-    const dot = h('span', { class: 'dot' });
+    const badgeSlot = h('span', { class: 'badge-slot' });
+    const head = h('div', { class: 'list-head' }, badgeSlot, title, toggle);
     const pending = h('ul', { class: 'items' });
+    const draftSlot = h('div', { class: 'draft-slot' });
     const doneHead = h('div', { class: 'done-head' });
     const done = h('ul', { class: 'items done' });
 
-    this.#els = { title, adder, swatches, dot, pending, doneHead, done };
+    this.#els = { badgeSlot, title, look, pending, draftSlot, doneHead, done };
     this.#root.replaceChildren(h('div', { class: 'page-inner list-page' },
-      h('div', { class: 'list-head' }, dot, title, toggle),
+      head,
       settings,
-      form,
       pending,
+      draftSlot,
       h('section', { class: 'done-section' }, doneHead, done)));
+    this.#stopDraft();
     this.update();
     if (focusTitle) title.focus();
+    else if (!this.#model.pending(id).length) this.#startDraft();
   }
 
   unmount() {
@@ -108,27 +118,19 @@ export class ListPage {
     if (!this.#els) return;
     const list = this.#model.get(this.#id);
     if (!list) return;
-    const { title, swatches, dot, pending, doneHead, done } = this.#els;
+    const { badgeSlot, title, pending, doneHead, done } = this.#els;
 
     if (document.activeElement !== title) {
       title.value = list.name;
       requestAnimationFrame(() => autosize(title));
     }
-    paint(dot, list.color);
+    badgeSlot.replaceChildren(paint(badge(list, 18), list.color));
     this.#root.firstChild.style.setProperty('--tint', colorHex(list.color) ?? 'var(--solid)');
-    swatches.replaceChildren(
-      h('button', { class: `swatch none${list.color ? '' : ' on'}`, title: 'sem cor', onclick: () => this.#model.updateList(list.id, { color: null }) }),
-      ...PALETTE.map(color => {
-        const swatch = h('button', { class: `swatch${color.id === list.color ? ' on' : ''}`, title: color.name, onclick: () => this.#model.updateList(list.id, { color: color.id }) });
-        swatch.style.setProperty('--swatch', color.hex);
-        return swatch;
-      }));
+    this.#renderLook();
 
     if (document.activeElement?.matches?.('.item-text')) return;
 
-    const open = this.#model.pending(list.id);
-    pending.replaceChildren(...open.map(item => this.#row(item)));
-    if (!open.length) pending.append(h('li', { class: 'items-empty' }, 'nada por aqui'));
+    pending.replaceChildren(...this.#model.pending(list.id).map(item => this.#row(item)));
 
     const finished = this.#model.done(list.id);
     doneHead.replaceChildren(...(finished.length ? [
@@ -136,6 +138,95 @@ export class ListPage {
       h('button', { class: 'quiet', onclick: () => this.#model.removeItems(finished.map(item => item.id)) }, 'limpar')
     ] : []));
     done.replaceChildren(...finished.map(item => this.#row(item)));
+  }
+
+  #startDraft() {
+    const input = h('input', {
+      class: 'draft-input', placeholder: 'novo item', enterkeyhint: 'next', autocomplete: 'off', 'aria-label': 'Novo item',
+      onkeydown: event => {
+        if (event.key === 'Escape') {
+          input.value = '';
+          input.blur();
+        }
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        if (!input.value.trim()) {
+          input.blur();
+          return;
+        }
+        const text = input.value;
+        input.value = '';
+        this.#model.addItems(this.#id, text);
+      },
+      onblur: () => {
+        const text = input.value.trim();
+        input.value = '';
+        if (text) this.#model.addItems(this.#id, text);
+        this.#stopDraft();
+      }
+    });
+    this.#els.draftSlot.replaceChildren(h('div', { class: 'item draft' }, h('span', { class: 'check' }), input));
+    input.focus();
+  }
+
+  #stopDraft() {
+    if (!this.#els) return;
+    this.#els.draftSlot.replaceChildren(h('button', {
+      class: 'add-item', 'aria-label': 'Adicionar item', title: 'adicionar item',
+      onclick: () => this.#startDraft()
+    }, h('span', { class: 'plus' }, '+')));
+  }
+
+  #renderLook() {
+    const list = this.#model.get(this.#id);
+    const { look } = this.#els;
+    const icon = list.icon ?? guessIcon(list.name);
+    const slot = h('button', {
+      class: `icon-slot${icon ? '' : ' unset'}`, 'aria-label': 'Escolher ícone', title: 'ícone',
+      onclick: () => { this.#picking = !this.#picking; this.#renderLook(); }
+    });
+    slot.innerHTML = iconSvg(icon ?? 'smile', icon ? 24 : 18);
+    paint(slot, list.color);
+    const swatches = h('div', { class: 'swatches' },
+      h('button', { class: `swatch none${list.color ? '' : ' on'}`, title: 'sem cor', 'aria-label': 'Sem cor', onclick: () => this.#model.updateList(list.id, { color: null }) }),
+      ...PALETTE.map(color => {
+        const swatch = h('button', { class: `swatch${color.id === list.color ? ' on' : ''}`, title: color.name, 'aria-label': color.name, onclick: () => this.#model.updateList(list.id, { color: color.id }) });
+        swatch.style.setProperty('--swatch', color.hex);
+        return swatch;
+      }));
+    const row = h('div', { class: 'look-row' }, slot, swatches);
+    if (!this.#picking) {
+      look.replaceChildren(row);
+      return;
+    }
+    const keep = look.querySelector('.picker');
+    if (keep) {
+      look.replaceChildren(row, keep);
+      return;
+    }
+    look.replaceChildren(row, this.#iconPicker(list));
+  }
+
+  #iconPicker(list) {
+    const grid = h('div', { class: 'icon-grid' });
+    const choose = icon => {
+      this.#picking = false;
+      this.#model.updateList(list.id, { icon });
+    };
+    const fill = query => {
+      const term = query.trim().toLowerCase();
+      const current = this.#model.get(list.id)?.icon;
+      grid.replaceChildren(...ICONS.filter(icon => !term || icon.label.includes(term) || icon.id.includes(term)).map(icon => {
+        const button = h('button', { title: icon.label, 'aria-label': icon.label, class: icon.id === current ? 'on' : '', onclick: () => choose(icon.id) });
+        button.innerHTML = iconSvg(icon.id, 18);
+        return button;
+      }));
+    };
+    const search = h('input', { type: 'search', placeholder: 'buscar ícone…', oninput: event => fill(event.target.value) });
+    fill('');
+    return h('div', { class: 'picker' },
+      h('div', { class: 'picker-head' }, search, list.icon ? h('button', { class: 'quiet', onclick: () => choose(null) }, 'automático') : null),
+      grid);
   }
 
   #row(item) {
