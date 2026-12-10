@@ -88,7 +88,7 @@ Use a mesma conta Amazon do seu Echo. A skill fica em modo de desenvolvimento, s
 2. Nome: **Minhas Listas**. Idioma: **Portuguese (BR)**.
 3. Experiência: **Other**. Modelo: **Custom**. Hospedagem: **Provision your own** (seu próprio servidor). Template: **Start from Scratch** (se ele perguntar).
 4. **Modelo de voz:** em **Build → Interaction Model → JSON Editor**, apague tudo, cole o conteúdo de [`skill-package/interactionModels/custom/pt-BR.json`](skill-package/interactionModels/custom/pt-BR.json), clique em **Save** e depois em **Build skill**.
-5. **Endereço:** em **Build → Endpoint**, escolha **HTTPS**. Em **Default Region**, cole `https://fmcrrwkwgyuzttzzmytj.supabase.co/functions/v1/alexa` (o app também mostra esse endereço). No tipo de certificado, escolha **My development endpoint has a certificate from a trusted certificate authority**. Clique em **Save**.
+5. **Endereço:** em **Build → Endpoint**, escolha **HTTPS**. Em **Default Region**, cole `https://fmcrrwkwgyuzttzzmytj.supabase.co/functions/v1/alexa` (o app também mostra esse endereço). No tipo de certificado, escolha **My development endpoint is a sub-domain of a domain that has a wildcard certificate from a certificate authority** (o Supabase usa um certificado curinga, `*.supabase.co`; com a outra opção a Alexa nem chega a chamar a função). Clique em **Save**.
 6. **Testar:** na aba **Test**, mude de *Off* para **Development** e escreva "abre minhas listas". Se funcionar ali, já funciona no seu Echo e no app Alexa do celular.
 
 > **Trocar o nome de invocação:** em **Build → Invocation**, ou no campo `invocationName` do JSON. Precisa ter pelo menos duas palavras.
