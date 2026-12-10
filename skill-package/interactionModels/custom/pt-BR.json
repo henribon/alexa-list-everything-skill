@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "nota",
+      "invocationName": "apa",
       "intents": [
         {
           "name": "AdicionarItemIntent",
@@ -684,6 +684,312 @@
           ]
         },
         {
+          "name": "ReceitaIntent",
+          "slots": [
+            {
+              "name": "receita",
+              "type": "RECEITA"
+            }
+          ],
+          "samples": [
+            "a receita de {receita}",
+            "a receita do {receita}",
+            "a receita da {receita}",
+            "receita de {receita}",
+            "receita do {receita}",
+            "receita da {receita}",
+            "lê a receita de {receita}",
+            "lê a receita do {receita}",
+            "lê a receita da {receita}",
+            "ler a receita de {receita}",
+            "ler a receita do {receita}",
+            "ler a receita da {receita}",
+            "abre a receita de {receita}",
+            "abre a receita do {receita}",
+            "abre a receita da {receita}",
+            "abrir a receita de {receita}",
+            "abrir a receita do {receita}",
+            "abrir a receita da {receita}",
+            "me fala a receita de {receita}",
+            "me fala a receita do {receita}",
+            "me fala a receita da {receita}",
+            "me diz a receita de {receita}",
+            "me diz a receita do {receita}",
+            "me diz a receita da {receita}",
+            "pega a receita de {receita}",
+            "pega a receita do {receita}",
+            "pega a receita da {receita}",
+            "procura a receita de {receita}",
+            "procura a receita do {receita}",
+            "procura a receita da {receita}",
+            "busca a receita de {receita}",
+            "busca a receita do {receita}",
+            "busca a receita da {receita}",
+            "quero a receita de {receita}",
+            "quero a receita do {receita}",
+            "quero a receita da {receita}",
+            "quero ouvir a receita de {receita}",
+            "quero ouvir a receita do {receita}",
+            "quero ouvir a receita da {receita}",
+            "como faz {receita}",
+            "como faço {receita}",
+            "como fazer {receita}",
+            "como eu faço {receita}",
+            "como se faz {receita}",
+            "como é que faz {receita}",
+            "me ensina a fazer {receita}",
+            "ensina a fazer {receita}",
+            "quero fazer {receita}",
+            "vamos fazer {receita}",
+            "vou fazer {receita}",
+            "eu vou fazer {receita}",
+            "hoje eu vou fazer {receita}",
+            "abre {receita}"
+          ]
+        },
+        {
+          "name": "IngredientesIntent",
+          "slots": [
+            {
+              "name": "receita",
+              "type": "RECEITA"
+            }
+          ],
+          "samples": [
+            "ingredientes",
+            "os ingredientes",
+            "quais são os ingredientes",
+            "quais os ingredientes",
+            "lê os ingredientes",
+            "ler os ingredientes",
+            "me fala os ingredientes",
+            "me diz os ingredientes",
+            "repete os ingredientes",
+            "o que vai",
+            "o que vai nela",
+            "o que vai nessa receita",
+            "o que eu preciso",
+            "o que precisa",
+            "do que eu preciso",
+            "quero ouvir os ingredientes",
+            "lista de ingredientes",
+            "a lista de ingredientes",
+            "ingredientes de {receita}",
+            "ingredientes do {receita}",
+            "ingredientes da {receita}",
+            "os ingredientes de {receita}",
+            "os ingredientes do {receita}",
+            "os ingredientes da {receita}",
+            "quais são os ingredientes de {receita}",
+            "quais são os ingredientes do {receita}",
+            "quais são os ingredientes da {receita}",
+            "quais os ingredientes de {receita}",
+            "quais os ingredientes do {receita}",
+            "quais os ingredientes da {receita}",
+            "lê os ingredientes de {receita}",
+            "lê os ingredientes do {receita}",
+            "lê os ingredientes da {receita}",
+            "me fala os ingredientes de {receita}",
+            "me fala os ingredientes do {receita}",
+            "me fala os ingredientes da {receita}",
+            "me diz os ingredientes de {receita}",
+            "me diz os ingredientes do {receita}",
+            "me diz os ingredientes da {receita}",
+            "o que vai no {receita}",
+            "o que vai na {receita}",
+            "o que vai em {receita}",
+            "o que precisa para fazer {receita}",
+            "o que eu preciso para fazer {receita}",
+            "o que precisa pra fazer {receita}",
+            "o que eu preciso pra fazer {receita}"
+          ]
+        },
+        {
+          "name": "PassoIntent",
+          "slots": [
+            {
+              "name": "numero",
+              "type": "AMAZON.NUMBER"
+            }
+          ],
+          "samples": [
+            "começa",
+            "começar",
+            "começa o passo a passo",
+            "começar o passo a passo",
+            "passo a passo",
+            "o passo a passo",
+            "modo de preparo",
+            "o modo de preparo",
+            "vamos começar",
+            "pode começar",
+            "começa a receita",
+            "começar a receita",
+            "primeiro passo",
+            "o primeiro passo",
+            "do começo",
+            "começa de novo",
+            "recomeça",
+            "quero começar",
+            "passo {numero}",
+            "o passo {numero}",
+            "vai para o passo {numero}",
+            "vai pro passo {numero}",
+            "ir para o passo {numero}",
+            "lê o passo {numero}",
+            "qual é o passo {numero}",
+            "pula para o passo {numero}",
+            "pula pro passo {numero}",
+            "volta para o passo {numero}",
+            "volta pro passo {numero}",
+            "me fala o passo {numero}"
+          ]
+        },
+        {
+          "name": "DicasIntent",
+          "slots": [
+            {
+              "name": "receita",
+              "type": "RECEITA"
+            }
+          ],
+          "samples": [
+            "dicas",
+            "as dicas",
+            "tem dica",
+            "tem alguma dica",
+            "alguma dica",
+            "me dá uma dica",
+            "me dá as dicas",
+            "quais são as dicas",
+            "lê as dicas",
+            "dicas de {receita}",
+            "dicas do {receita}",
+            "dicas da {receita}",
+            "as dicas de {receita}",
+            "as dicas do {receita}",
+            "as dicas da {receita}",
+            "tem alguma dica de {receita}",
+            "tem alguma dica do {receita}",
+            "tem alguma dica da {receita}",
+            "quais são as dicas de {receita}",
+            "quais são as dicas do {receita}",
+            "quais são as dicas da {receita}",
+            "lê as dicas de {receita}",
+            "lê as dicas do {receita}",
+            "lê as dicas da {receita}"
+          ]
+        },
+        {
+          "name": "QuaisReceitasIntent",
+          "slots": [
+            {
+              "name": "categoria",
+              "type": "CATEGORIA"
+            }
+          ],
+          "samples": [
+            "quais receitas eu tenho",
+            "quais são as minhas receitas",
+            "quais são minhas receitas",
+            "minhas receitas",
+            "que receitas eu tenho",
+            "lista as receitas",
+            "lista minhas receitas",
+            "quais receitas tem",
+            "quais são as receitas",
+            "o que eu posso cozinhar",
+            "o que eu posso cozinhar hoje",
+            "me dá uma ideia de receita",
+            "quais receitas de {categoria}",
+            "quais receitas de {categoria} eu tenho",
+            "que receitas de {categoria} eu tenho",
+            "receitas de {categoria}",
+            "as receitas de {categoria}",
+            "quais são as receitas de {categoria}",
+            "quais são minhas receitas de {categoria}",
+            "quais {categoria} eu tenho",
+            "me fala as receitas de {categoria}",
+            "lista as receitas de {categoria}",
+            "quais receitas tem em {categoria}",
+            "minhas receitas de {categoria}"
+          ]
+        },
+        {
+          "name": "AMAZON.NextIntent",
+          "samples": [
+            "próximo",
+            "próximo passo",
+            "o próximo passo",
+            "qual o próximo passo",
+            "qual é o próximo passo",
+            "lê o próximo passo",
+            "me fala o próximo passo",
+            "e agora",
+            "e depois",
+            "continua",
+            "continuar",
+            "pode continuar",
+            "segue",
+            "pode seguir",
+            "pronto",
+            "feito",
+            "já fiz",
+            "terminei",
+            "avança",
+            "próxima"
+          ]
+        },
+        {
+          "name": "AMAZON.PreviousIntent",
+          "samples": [
+            "volta",
+            "voltar",
+            "passo anterior",
+            "o passo anterior",
+            "volta um passo",
+            "anterior",
+            "volta um",
+            "qual era o passo anterior"
+          ]
+        },
+        {
+          "name": "AMAZON.RepeatIntent",
+          "samples": [
+            "repete",
+            "repetir",
+            "repete o passo",
+            "repete esse passo",
+            "lê de novo",
+            "fala de novo",
+            "o que eu faço agora",
+            "onde eu parei",
+            "em que passo eu estou",
+            "em qual passo eu estou",
+            "qual é o passo atual",
+            "onde eu estava"
+          ]
+        },
+        {
+          "name": "AMAZON.YesIntent",
+          "samples": [
+            "quero",
+            "pode ser",
+            "bora",
+            "vamos",
+            "sim por favor"
+          ]
+        },
+        {
+          "name": "AMAZON.NoIntent",
+          "samples": [
+            "não",
+            "agora não",
+            "não quero",
+            "não obrigado"
+          ]
+        },
+        {
           "name": "AMAZON.CancelIntent",
           "samples": []
         },
@@ -697,7 +1003,6 @@
             "tchau",
             "só isso",
             "nada",
-            "não",
             "obrigado"
           ]
         },
@@ -1042,6 +1347,369 @@
             {
               "name": {
                 "value": "pet shop"
+              }
+            }
+          ]
+        },
+        {
+          "name": "RECEITA",
+          "values": [
+            {
+              "name": {
+                "value": "Breakfast Bowl de Batatas Crisantes com Ovos e Chorizo",
+                "synonyms": [
+                  "breakfast bowl",
+                  "batatas com ovos e chorizo"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Bulgogi Bowl",
+                "synonyms": [
+                  "bulgogi",
+                  "carne coreana"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Ragu Definitivo Estilo do Chef",
+                "synonyms": [
+                  "ragu",
+                  "ragu do chef",
+                  "ragu com nhoque",
+                  "nhoque"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Pizza Napolitana Macia",
+                "synonyms": [
+                  "pizza",
+                  "pizza napolitana",
+                  "massa de pizza"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Purê de Avocado com Wasabi",
+                "synonyms": [
+                  "purê de avocado",
+                  "purê de abacate"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "ARROZ JAPONES",
+                "synonyms": [
+                  "arroz japonês",
+                  "arroz de sushi"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Gyoza Caseiro",
+                "synonyms": [
+                  "gyoza",
+                  "guioza",
+                  "guiosa",
+                  "gioza"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Focaccia Caseira",
+                "synonyms": [
+                  "focaccia",
+                  "focacha"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Ciabatta Caseira",
+                "synonyms": [
+                  "ciabatta",
+                  "chabata"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Potato Paratha",
+                "synonyms": [
+                  "paratha",
+                  "pão indiano"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Lingue di Pizza Sem Glúten",
+                "synonyms": [
+                  "lingue di pizza"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Iogurte",
+                "synonyms": [
+                  "iogurte caseiro"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Iogurte Proteico",
+                "synonyms": [
+                  "iogurte com proteína"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Molho Chimichurri",
+                "synonyms": [
+                  "chimichurri"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Maionese Kewpie Caseira",
+                "synonyms": [
+                  "maionese",
+                  "maionese kewpie",
+                  "maionese japonesa"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Molhos Clássicos para Carnes",
+                "synonyms": [
+                  "molhos para carne",
+                  "molhos clássicos"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Azeite de Nori",
+                "synonyms": [
+                  "óleo de nori"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Gari",
+                "synonyms": [
+                  "gengibre em conserva"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Pepinos para Conserva",
+                "synonyms": [
+                  "pepino em conserva",
+                  "picles"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Blondie"
+              }
+            },
+            {
+              "name": {
+                "value": "Chocotarta"
+              }
+            },
+            {
+              "name": {
+                "value": "Blondies Proteicos",
+                "synonyms": [
+                  "blondie proteico"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Bolo Saudável de Cacau com Gotas de Chocolate",
+                "synonyms": [
+                  "bolo saudável",
+                  "bolo de cacau"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Kinder Crêpes",
+                "synonyms": [
+                  "crepe",
+                  "kinder crepe",
+                  "crepes"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Tiramisu Clássico",
+                "synonyms": [
+                  "tiramisu",
+                  "tiramissu"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Bolo de Chocolate e Doce de Leite com Ganache Salgada",
+                "synonyms": [
+                  "bolo de chocolate e doce de leite",
+                  "bolo de doce de leite"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Biscoitos Amanteigados de Bico com Geleia de Framboesa",
+                "synonyms": [
+                  "viennese whirls",
+                  "biscoito de geleia",
+                  "biscoitos de framboesa"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Biscoitos Amanteigados de Missô",
+                "synonyms": [
+                  "biscoito de missô",
+                  "biscoitos de missô"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Mate Gelado",
+                "synonyms": [
+                  "mate",
+                  "tereré"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Cold Brew Concentrado",
+                "synonyms": [
+                  "cold brew"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CATEGORIA",
+          "values": [
+            {
+              "name": {
+                "value": "Pratos Completos",
+                "synonyms": [
+                  "pratos",
+                  "prato principal",
+                  "almoço",
+                  "jantar",
+                  "pratos principais"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Acompanhamentos",
+                "synonyms": [
+                  "acompanhamento"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Entradas e Petiscos",
+                "synonyms": [
+                  "entradas",
+                  "petiscos",
+                  "aperitivos",
+                  "entrada"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Pães e Massas",
+                "synonyms": [
+                  "pães",
+                  "pão",
+                  "massas"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Laticínios e Fermentados",
+                "synonyms": [
+                  "laticínios",
+                  "fermentados",
+                  "iogurtes"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Molhos e Temperos",
+                "synonyms": [
+                  "molhos",
+                  "temperos",
+                  "molho"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Conservas",
+                "synonyms": [
+                  "conserva",
+                  "picles"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Doces",
+                "synonyms": [
+                  "doce",
+                  "sobremesas",
+                  "sobremesa",
+                  "bolos",
+                  "biscoitos"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Bebidas",
+                "synonyms": [
+                  "bebida",
+                  "drinks"
+                ]
               }
             }
           ]

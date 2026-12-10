@@ -1,4 +1,4 @@
--- listas: tabelas, regras de acesso e as funções que a skill da Alexa chama.
+-- APA: tabelas, regras de acesso e as funções que a skill da Alexa chama.
 -- Pode rodar mais de uma vez no SQL Editor do Supabase.
 
 create table if not exists public.lists (
@@ -233,3 +233,42 @@ grant execute on function public.alexa_add(text, text, text) to anon, authentica
 grant execute on function public.alexa_read(text, text) to anon, authenticated;
 grant execute on function public.alexa_remove(text, text, text) to anon, authenticated;
 grant execute on function public.alexa_lists(text) to anon, authenticated;
+
+-- receita em andamento: em que receita e em que passo você está, para a Alexa continuar
+-- mesmo depois que a conversa fecha ("Alexa, pede para APA o próximo passo").
+create table if not exists public.alexa_receita (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  page_id text not null,
+  title text not null default '',
+  step integer not null default -1,
+  updated_at timestamptz not null default now()
+);
+
+-- só as funções abaixo mexem nesta tabela
+alter table public.alexa_receita enable row level security;
+
+create or replace function public.alexa_receita_get(p_token text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  uid uuid := alexa_user(p_token);
+begin
+  return (
+    select jsonb_build_object('page', page_id, 'title', title, 'step', step, 'updated_at', updated_at)
+    from alexa_receita where user_id = uid);
+end $$;
+
+create or replace function public.alexa_receita_set(p_token text, p_page text, p_title text, p_step integer) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := alexa_user(p_token);
+begin
+  insert into alexa_receita (user_id, page_id, title, step, updated_at)
+  values (uid, p_page, coalesce(p_title, ''), coalesce(p_step, -1), now())
+  on conflict (user_id) do update
+    set page_id = excluded.page_id, title = excluded.title, step = excluded.step, updated_at = now();
+end $$;
+
+revoke all on function public.alexa_receita_get(text) from public;
+revoke all on function public.alexa_receita_set(text, text, text, integer) from public;
+grant execute on function public.alexa_receita_get(text) to anon, authenticated;
+grant execute on function public.alexa_receita_set(text, text, text, integer) to anon, authenticated;

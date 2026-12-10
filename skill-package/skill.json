@@ -3,18 +3,19 @@
     "publishingInformation": {
       "locales": {
         "pt-BR": {
-          "name": "Nota",
-          "summary": "Adicione, ouça e tire itens das suas listas.",
-          "description": "Guarda listas como mercado e eventos. Diga: Alexa, pede para nota adicionar leite no mercado. As listas também aparecem no app.",
+          "name": "APA",
+          "summary": "Assistente Pessoal Amigável: suas listas e suas receitas do Notion.",
+          "description": "Guarda listas como mercado e eventos e lê suas receitas do Notion, passo a passo. Diga: Alexa, pede para APA adicionar leite no mercado, ou: Alexa, pede para APA a receita de tiramisu. As listas também aparecem no app.",
           "examplePhrases": [
-            "Alexa, abre nota",
-            "Alexa, pede para nota adicionar leite no mercado",
-            "Alexa, pergunta para nota o que tem no mercado"
+            "Alexa, abre APA",
+            "Alexa, pede para APA adicionar leite no mercado",
+            "Alexa, pede para APA a receita de tiramisu"
           ],
           "keywords": [
             "lista",
             "mercado",
-            "compras"
+            "compras",
+            "receitas"
           ]
         }
       },

@@ -296,12 +296,13 @@ export class AlexaPanel {
 
   #render() {
     const examples = [
-      'Alexa, pede para nota adicionar leite no mercado',
-      'Alexa, pede para nota adicionar leite e pão e ovos no mercado',
-      'Alexa, pede para nota colocar show do sábado em eventos',
-      'Alexa, pergunta para nota o que tem no mercado',
-      'Alexa, pede para nota tirar leite do mercado',
-      'Alexa, abre nota'
+      'Alexa, pede para APA adicionar leite no mercado',
+      'Alexa, pede para APA adicionar leite e pão e ovos no mercado',
+      'Alexa, pede para APA colocar show do sábado em eventos',
+      'Alexa, pergunta para APA o que tem no mercado',
+      'Alexa, pede para APA tirar leite do mercado',
+      'Alexa, pede para APA a receita de tiramisu',
+      'Alexa, abre APA'
     ];
     this.#el.replaceChildren(
       h('div', { class: 'card-head' },
