@@ -4,7 +4,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%;background:var(--bg);color:var(--fg);font:500 14px/1.5 "Inter Tight",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-body{background:radial-gradient(ellipse at 50% 0,#141414 0%,var(--bg) 60%) fixed}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,input,textarea{font:inherit;color:inherit;background:none;border:0;outline:0}
 button{cursor:pointer}
 ul{list-style:none}
@@ -29,7 +29,8 @@ ul{list-style:none}
 .danger:hover{color:var(--danger)}
 .muted-note{font-size:12px;color:var(--dim);line-height:1.6}
 
-.topbar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:18px 20px;padding-top:max(18px,env(safe-area-inset-top));background:linear-gradient(var(--bg) 70%,transparent);z-index:2}
+/* fundo sólido: o iOS usa esta cor atrás da barra de status; com gradiente ou transparência ele desfoca o topo */
+.topbar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:18px 20px;padding-top:max(18px,env(safe-area-inset-top));background-color:var(--bg);z-index:2}
 .topbar .back{flex:none;padding:6px 13px;font-size:12px;background:var(--bg)}
 .where{margin-right:auto;min-width:0;white-space:nowrap}
 .where .brand{transition:opacity .3s var(--ease)}
@@ -104,6 +105,16 @@ ul{list-style:none}
 .item .remove:hover{color:var(--danger)}
 @media (hover:none){.item .remove{opacity:.6}}
 
+.bullet,.simple .draft .check{width:22px;height:22px;flex:none;display:grid;place-items:center;border:0}
+.bullet::before,.simple .draft .check::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--tint)}
+.simple .draft .check::before{opacity:.5}
+
+.kind{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.kind button{padding:6px 14px;border-radius:999px;color:var(--muted);font-size:12px;font-weight:700;transition:background .3s var(--ease),color .3s var(--ease)}
+.kind button:hover{color:var(--fg)}
+.kind button.on{background:rgba(255,255,255,.12);color:var(--fg)}
+.kind-slot:not(:empty){margin:-2px 0 12px}
+
 .done-section{margin-top:30px}
 .done-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px}
 .done-head h3,.section h3{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
@@ -137,4 +148,9 @@ ul{list-style:none}
   .page{padding:68px 12px calc(32px + env(safe-area-inset-bottom))}
   .card{top:0;right:0;bottom:0;width:100%;border:0;border-radius:0}
   .topbar:has(.back:not([hidden])) .where .brand span{display:none}
+}
+
+/* o iPhone dá zoom na página ao focar um campo com letra menor que 16px */
+@media (pointer:coarse){
+  .item-text,.draft-input,.picker-head input,.login input{font-size:16px}
 }
