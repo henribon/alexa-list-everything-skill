@@ -22,6 +22,8 @@ create table if not exists public.list_items (
 );
 
 alter table public.lists add column if not exists icon text;
+-- false = lista simples: os itens não têm círculo para marcar como feito
+alter table public.lists add column if not exists checkable boolean not null default true;
 
 create index if not exists lists_user_idx on public.lists (user_id);
 create index if not exists list_items_list_idx on public.list_items (list_id);
@@ -208,7 +210,11 @@ begin
     return jsonb_build_object('list', list_row.name, 'item', p_item, 'status', 'missing');
   end if;
 
-  update list_items set done = true, updated_at = now() where id = item_row.id;
+  if list_row.checkable then
+    update list_items set done = true, updated_at = now() where id = item_row.id;
+  else
+    delete from list_items where id = item_row.id;
+  end if;
   return jsonb_build_object('list', list_row.name, 'item', item_row.text, 'status', 'removed');
 end $$;
 

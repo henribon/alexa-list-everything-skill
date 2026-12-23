@@ -5,6 +5,9 @@ export const STARTER_COLORS = ['greenery', 'serenity', 'peach-fuzz', 'very-peri'
 export const keyOf = text =>
   text.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').replace(/s+$/, '');
 
+// Lista sem o campo (criada antes dele existir) é riscável.
+export const isCheckable = list => list.checkable !== false;
+
 const now = () => new Date().toISOString();
 const nextPosition = records => records.reduce((max, record) => Math.max(max, record.position + 1), 0);
 

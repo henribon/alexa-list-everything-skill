@@ -13,7 +13,7 @@ Listas simples (mercado, eventos, o que você quiser) que você controla pelo ap
 | "Alexa, pede para nota adicionar leite no mercado" | coloca *Leite* na lista *Mercado* |
 | "Alexa, pede para nota adicionar pão e ovos e café no mercado" | coloca os três (diga "e" entre cada item: a Alexa não escuta vírgulas) |
 | "Alexa, pergunta para nota o que tem no mercado" | lê os itens que faltam |
-| "Alexa, pede para nota tirar leite do mercado" | marca *Leite* como feito |
+| "Alexa, pede para nota tirar leite do mercado" | marca *Leite* como feito (numa lista simples, apaga) |
 | "Alexa, pergunta para nota quais listas eu tenho" | lê as listas e quantos itens cada uma tem |
 | "Alexa, abre nota" | abre uma conversa: dá para pedir várias coisas seguidas |
 
@@ -31,8 +31,9 @@ Listas simples (mercado, eventos, o que você quiser) que você controla pelo ap
 - **+ lista** cria uma lista: escreva o nome e aperte Enter, e já dá para digitar o primeiro item.
 - Dentro da lista, o **+** embaixo abre uma linha nova pronta para digitar. Enter salva e abre a próxima; Esc ou tocar fora fecha. Uma lista vazia já abre com a linha pronta. Vírgula separa vários itens de uma vez (`pão, ovos, café`).
 - O círculo marca o item como feito; ele vai para **feitos**. **limpar** apaga os feitos.
+- Cada lista é **riscável** (a padrão, com o círculo) ou **simples** (só os itens, sem nada para marcar). Escolha embaixo do nome enquanto a lista está vazia, ou depois em **⋯**.
 - Toque no texto de um item para editar. Apagar todo o texto apaga o item.
-- **⋯** ao lado do nome: ícone, cor e **apagar lista**. Toda lista nova ganha uma cor, e o ícone é escolhido pelo nome (carrinho para *Mercado*, ingresso para *Eventos*, remédio para *Farmácia*…) até você escolher outro.
+- **⋯** ao lado do nome: ícone, cor, tipo da lista e **apagar lista**. Toda lista nova ganha uma cor, e o ícone é escolhido pelo nome (carrinho para *Mercado*, ingresso para *Eventos*, remédio para *Farmácia*…) até você escolher outro.
 - O app se atualiza sozinho (a cada 15 segundos e sempre que você volta para ele), então o que você pede para a Alexa aparece logo.
 - O botão do **microfone** mostra as frases e o **endereço da skill**.
 

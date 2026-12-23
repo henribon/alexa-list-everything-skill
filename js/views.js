@@ -1,5 +1,6 @@
 import { h, autosize } from './dom.js';
 import { PALETTE, colorHex, readableTextOn } from './palette.js';
+import { isCheckable } from './lists.js';
 import { ICONS, iconSvg, guessIcon } from './icons.js';
 
 const UNTITLED = 'sem nome';
@@ -77,8 +78,11 @@ export class ListPage {
       onchange: () => this.#model.updateList(id, { name: title.value.trim() })
     });
     const look = h('div', { class: 'look' });
+    const kindInSettings = h('div');
+    const kindSlot = h('div', { class: 'kind-slot' });
     const settings = h('div', { class: 'settings', hidden: true },
       look,
+      kindInSettings,
       h('button', { class: 'danger', onclick: () => this.#confirmRemove() }, 'apagar lista'));
     const toggle = h('button', {
       class: 'icon-btn more', 'aria-label': 'Ícone, cor e opções', title: 'ícone, cor e opções',
@@ -96,10 +100,11 @@ export class ListPage {
     const doneHead = h('div', { class: 'done-head' });
     const done = h('ul', { class: 'items done' });
 
-    this.#els = { badgeSlot, title, look, pending, draftSlot, doneHead, done };
+    this.#els = { badgeSlot, title, look, kindInSettings, kindSlot, pending, draftSlot, doneHead, done };
     this.#root.replaceChildren(h('div', { class: 'page-inner list-page' },
       head,
       settings,
+      kindSlot,
       pending,
       draftSlot,
       h('section', { class: 'done-section' }, doneHead, done)));
@@ -118,7 +123,7 @@ export class ListPage {
     if (!this.#els) return;
     const list = this.#model.get(this.#id);
     if (!list) return;
-    const { badgeSlot, title, pending, doneHead, done } = this.#els;
+    const { badgeSlot, title, kindInSettings, kindSlot, pending, doneHead, done } = this.#els;
 
     if (document.activeElement !== title) {
       title.value = list.name;
@@ -128,16 +133,40 @@ export class ListPage {
     this.#root.firstChild.style.setProperty('--tint', colorHex(list.color) ?? 'var(--solid)');
     this.#renderLook();
 
+    const checkable = isCheckable(list);
+    const items = this.#model.pending(list.id);
+    const finished = this.#model.done(list.id);
+    this.#root.firstChild.classList.toggle('simple', !checkable);
+    this.#renderKind(kindInSettings, list, true);
+    this.#renderKind(kindSlot, list, !items.length && !finished.length);
+
     if (document.activeElement?.matches?.('.item-text')) return;
 
-    pending.replaceChildren(...this.#model.pending(list.id).map(item => this.#row(item)));
+    pending.replaceChildren(...items.map(item => this.#row(item, checkable)));
 
-    const finished = this.#model.done(list.id);
     doneHead.replaceChildren(...(finished.length ? [
       h('h3', {}, `feitos · ${finished.length}`),
       h('button', { class: 'quiet', onclick: () => this.#model.removeItems(finished.map(item => item.id)) }, 'limpar')
     ] : []));
     done.replaceChildren(...finished.map(item => this.#row(item)));
+  }
+
+  // Só redesenha quando muda: tocar aqui com o nome em edição salva o nome antes do clique,
+  // e trocar o botão nesse meio tempo faria o clique se perder.
+  #renderKind(slot, list, visible) {
+    const state = visible ? String(isCheckable(list)) : '';
+    if (slot.dataset.state === state) return;
+    slot.dataset.state = state;
+    slot.replaceChildren(...(visible ? [this.#kindPicker(list)] : []));
+  }
+
+  #kindPicker(list) {
+    const checkable = isCheckable(list);
+    const option = (value, label) => h('button', {
+      class: value === checkable ? 'on' : '', 'aria-pressed': String(value === checkable),
+      onclick: () => { if (value !== checkable) this.#model.updateList(list.id, { checkable: value }); }
+    }, label);
+    return h('div', { class: 'kind', role: 'group', 'aria-label': 'Tipo de lista' }, option(true, 'riscável'), option(false, 'simples'));
   }
 
   #startDraft() {
@@ -229,7 +258,8 @@ export class ListPage {
       grid);
   }
 
-  #row(item) {
+  // Itens já feitos mantêm o círculo mesmo na lista simples, para dar para trazer de volta.
+  #row(item, checkable = true) {
     const text = h('input', {
       class: 'item-text', value: item.text, 'aria-label': 'Item',
       onkeydown: event => { if (event.key === 'Enter') text.blur(); if (event.key === 'Escape') { text.value = item.text; text.blur(); } },
@@ -241,7 +271,9 @@ export class ListPage {
       }
     });
     return h('li', { class: `item${item.done ? ' is-done' : ''}` },
-      h('button', { class: 'check', 'aria-label': item.done ? 'Desmarcar' : 'Marcar como feito', onclick: () => this.#model.toggle(item.id) }),
+      checkable
+        ? h('button', { class: 'check', 'aria-label': item.done ? 'Desmarcar' : 'Marcar como feito', onclick: () => this.#model.toggle(item.id) })
+        : h('span', { class: 'bullet' }),
       text,
       h('button', { class: 'remove', 'aria-label': 'Apagar item', onclick: () => this.#model.removeItems([item.id]) }, '×'));
   }
